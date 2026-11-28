@@ -78,7 +78,7 @@ function Start-IndependentProxy {
     $outLog = Join-Path $LogDir 'mihomo-capture-out.log'
     $errLog = Join-Path $LogDir 'mihomo-capture-error.log'
     Write-Host 'Starting package-private Mihomo (separate from Clash Verge)...' -ForegroundColor Cyan
-    $arguments = @('-d', $ProxyDir, '-f', $config)
+    $arguments = @('-d', ('"' + $ProxyDir + '"'), '-f', ('"' + $config + '"'))
     $script:MihomoProcess = Start-Process -FilePath $MihomoExe -ArgumentList $arguments -WorkingDirectory $ProxyDir -WindowStyle Hidden -PassThru -RedirectStandardOutput $outLog -RedirectStandardError $errLog
     Set-Content -LiteralPath (Join-Path $ProxyDir 'mihomo-capture.pid') -Value $script:MihomoProcess.Id -Encoding ASCII
 
