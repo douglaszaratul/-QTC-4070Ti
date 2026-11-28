@@ -449,10 +449,13 @@ def main():
     s=s.replace("Write-Header '第 3/3 步：经独立 Mihomo 代理连接鱼池 QTC Stratum 入口'","Write-Header '启动：经独立 Mihomo 代理连接鱼池 QTC Stratum 入口'")
     s=s.replace("    $address = Try-ReadAddressCache\n    if (-not $address) {","    $address = Try-ReadAddressCache\n    if (-not $address) {")
 
-    s=s.replace("    $savedErrorActionPreference = $ErrorActionPreference\n    try {\n        # Windows PowerShell 5.1 treats native EXE stderr as ErrorRecords.",
-      "    $savedErrorActionPreference = $ErrorActionPreference\n    $watchdogJob = $null\n    try {\n        $watchdogLog = Join-Path $LogDir 'f2pool-watchdog.log'\n        $watchdogJob = Start-F2PoolWatchdog -LogPath $watchdogLog\n        Write-Host '鱼池 TCP 自动监测已启动：每 20 秒检测，连续 3 次失败后自动轮换节点。' -ForegroundColor Green\n        Write-Host ('监测日志：' + $watchdogLog) -ForegroundColor DarkGray\n        # Windows PowerShell 5.1 treats native EXE stderr as ErrorRecords.");
-    s=s.replace("        Pop-Location\n        Stop-IndependentMihomo\n        if ($powerLimitChanged",
-      "        Pop-Location\n        if ($null -ne $watchdogJob) {\n            Stop-Job -Job $watchdogJob -ErrorAction SilentlyContinue\n            Remove-Job -Job $watchdogJob -Force -ErrorAction SilentlyContinue\n            $watchdogJob = $null\n        }\n        Stop-IndependentMihomo\n        if ($powerLimitChanged");
+    s=s.replace("    $savedErrorActionPreference = $ErrorActionPreference\n    try {",
+      "    $savedErrorActionPreference = $ErrorActionPreference\n    $watchdogJob = $null\n    try {");
+    s=s.replace("        & $minerExe.FullName --algorithm quantus --pool 'stratum+tcp://qtc.f2pool.com:4500' --wallet $poolLogin --proxy $clashProxyUri 2>&1 | ForEach-Object {",
+      "        $watchdogLog = Join-Path $LogDir 'f2pool-watchdog.log'\n        $watchdogJob = Start-F2PoolWatchdog -LogPath $watchdogLog\n        Write-Host '鱼池 TCP 自动监测已启动：每 20 秒检测，连续 3 次失败后自动轮换节点。' -ForegroundColor Green\n        Write-Host ('监测日志：' + $watchdogLog) -ForegroundColor DarkGray\n        & $minerExe.FullName --algorithm quantus --pool 'stratum+tcp://qtc.f2pool.com:4500' --wallet $poolLogin --proxy $clashProxyUri 2>&1 | ForEach-Object {");
+    s=s.replace("        Pop-Location\n        Stop-IndependentMihomo",
+      "        Pop-Location\n        if ($null -ne $watchdogJob) {\n            Stop-Job -Job $watchdogJob -ErrorAction SilentlyContinue\n            Remove-Job -Job $watchdogJob -Force -ErrorAction SilentlyContinue\n            $watchdogJob = $null\n        }\n        Stop-IndependentMihomo");
+
 
     if "Get-ClashProxyUri" in s or "$clashProxyUri = Start-IndependentMihomo" not in s: raise SystemExit("PS1 patch failed")
     ps.write_bytes(b"\xef\xbb\xbf"+s.replace("\n","\r\n").encode("utf-8"))
