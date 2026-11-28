@@ -2,15 +2,22 @@
 
 ## Latest release
 
-**QTC Miner v2.1.0 — Independent Proxy**
+**QTC Miner v2.2.0 — One-Click Independent Proxy**
 
-- [Download the Windows x64 package](https://github.com/douglaszaratul/-QTC-4070Ti/releases/download/v2.1.0/QTC_4070Ti_OneClick_v3_IndependentProxy.zip)
-- [Release notes and checksums](https://github.com/douglaszaratul/-QTC-4070Ti/releases/tag/v2.1.0)
+[Download the Windows x64 one-click package](https://github.com/douglaszaratul/-QTC-4070Ti/releases/download/v2.2.0/QTC_4070Ti_OneClick_v4_OneClick.zip)
 
-This version retains the original F2Pool QTC / ForgeMiner 2.1.2 setup and adds an embedded Mihomo v1.19.34 proxy core. The miner uses a private SOCKS5 listener at `127.0.0.1:17905`, independent of Clash Verge's system-proxy mode and local listener ports.
+[Release notes and SHA-256](https://github.com/douglaszaratul/-QTC-4070Ti/releases/tag/v2.2.0)
 
-On first start, the package attempts to import the local Clash Verge runtime profile. Proxy subscriptions and wallet recovery phrases are not included in the release package. See `README_FIRST.txt` and `proxy/README_PROXY.txt` in the archive before use.
+### What it does
+- Double-click `START_QTC_MINING.bat` to start.
+- Includes an isolated Mihomo v1.19.34 core on `127.0.0.1:17905`.
+- No dependency on Clash Verge's local proxy port or mode after startup.
+- Does not create, unlock, import, export, or modify a wallet.
+- Does not include private keys, recovery phrases, or proxy subscription credentials.
+- Uses the public payout address in `wallet/wallet-address.txt` and the F2Pool account in `f2pool-account.txt`.
+
+Keep the payout address bound in F2Pool's QTC Payout Settings consistent with the wallet whose private key you have backed up. First startup requires a working local Clash Verge profile so the independent proxy can import your node configuration.
 
 ## Previous release
 
-[QTC Miner v2.0.0](https://github.com/douglaszaratul/-QTC-4070Ti/releases/tag/v2.0.0)
+[QTC Miner v2.1.0 — Independent Proxy](https://github.com/douglaszaratul/-QTC-4070Ti/releases/tag/v2.1.0)
