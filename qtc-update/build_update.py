@@ -239,10 +239,6 @@ def main():
     s=s.replace("$CliUrl = 'https://github.com/Quantus-Network/quantus-cli/releases/download/v2.3.0/quantus-cli-v2.3.0-x86_64-pc-windows-msvc.zip'\n","")
     s=s.replace("$CliSha256 = '88a795f1e1c3598e2eedff1397901079e52f39952b82ad5436df545495163336'\n","")
     s=s.replace("$SoftwareDir, $MinerDir, $CliDir, $WalletDir, $LogDir","$SoftwareDir, $MinerDir, $WalletDir, $LogDir")
-    # Strip unused wallet-creation, unlock, ACL, and mnemonic-export helpers.
-    helper_start=s.index("function Strip-Ansi([string]$Text) {")
-    helper_end=s.index("\nfunction Try-ReadAddressCache",helper_start)
-    s=s[:helper_start]+s[helper_end:]
     s=s.replace("# Quantus QTC one-click miner for Windows x64 + NVIDIA RTX 4070 Ti - Clash Verge proxy\n# Downloads official release assets, validates SHA-256, reuses the existing local wallet,\n# exports the recovery mnemonic only if missing, then launches ForgeMiner on f2pool.",
       "# Quantus QTC one-click miner for Windows x64 + NVIDIA RTX 4070 Ti - isolated Mihomo proxy\n# Uses a private Mihomo process and a dedicated loopback SOCKS5 port; never changes system proxy/TUN.\n# Reuses the local wallet and launches ForgeMiner on f2pool.")
     s=s.replace("$LogDir = Join-Path $Root 'logs'\n$WalletName = 'qtc4070ti'",
@@ -251,6 +247,10 @@ def main():
       "# Independent Mihomo configuration is isolated under the package's proxy directory.")
     i=s.index("function Get-ClashProxyUri {"); j=s.index("\nfunction Strip-Ansi",i)
     s=s[:i]+F+s[j:]
+    # Strip unused wallet-creation, unlock, ACL, and mnemonic-export helpers.
+    helper_start=s.index("function Strip-Ansi([string]$Text) {")
+    helper_end=s.index("\nfunction Try-ReadAddressCache",helper_start)
+    s=s[:helper_start]+s[helper_end:]
     s=s.replace("Write-Host '网络：Clash Verge 本地 SOCKS5 代理；无需开启全局 TUN 或 Windows 系统代理。'",
       "Write-Host '网络：内置独立 Mihomo；固定 SOCKS5 127.0.0.1:17905；不依赖 Clash Verge 模式，不修改系统代理或 TUN。'")
     s=s.replace("Write-Host '正在检查 Clash Verge 本地代理（不需要全局 TUN）...' -ForegroundColor Cyan\n    $clashProxyUri = Get-ClashProxyUri\n\n    Write-Header '第 3/3 步：经 Clash Verge 代理连接鱼池 QTC Stratum 入口'",
