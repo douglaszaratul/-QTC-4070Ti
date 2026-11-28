@@ -17,7 +17,9 @@ SAFE_SCALARS = {
     "job_id", "algo", "algorithm", "difficulty", "share_difficulty", "target",
     "cert_version", "certificate_version", "height", "nonce", "version",
     "proof_encoding", "proof_compression", "encoding", "submit_mode", "method", "jsonrpc",
+    "agent", "devices", "type",
 }
+SAFE_ARRAY_KEYS = {"encoding", "devices"}
 
 
 def describe_value(key: str, value: Any, depth: int = 0) -> Any:
@@ -34,8 +36,10 @@ def describe_value(key: str, value: Any, depth: int = 0) -> Any:
             for k, v in sorted(value.items(), key=lambda item: str(item[0]))
         }}
     if isinstance(value, list):
+        item_key = normalized if normalized in SAFE_ARRAY_KEYS else None
         return {"type": "array", "length": len(value),
-                "items": [describe_value(str(i), item, depth + 1) for i, item in enumerate(value[:8])],
+                "items": [describe_value(item_key or str(i), item, depth + 1)
+                          for i, item in enumerate(value[:8])],
                 "truncated": len(value) > 8}
     if value is None or isinstance(value, (bool, int, float)):
         return value if normalized in SAFE_SCALARS or normalized in {"id", "result", "code"} else {
@@ -128,13 +132,11 @@ class CaptureRelay:
             asyncio.open_connection(self.socks5_host, self.socks5_port), timeout=10
         )
         try:
-            # SOCKS5 no-authentication negotiation.
             writer.write(b"\x05\x01\x00")
             await writer.drain()
             version, method = await asyncio.wait_for(reader.readexactly(2), timeout=10)
             if version != 5 or method != 0:
                 raise OSError(f"SOCKS5 proxy rejected no-auth negotiation: version={version}, method={method}")
-
             host_bytes = self.host.encode("idna")
             if len(host_bytes) > 255:
                 raise ValueError("upstream hostname is too long for SOCKS5")
@@ -247,7 +249,7 @@ def main() -> None:
     try:
         asyncio.run(relay.serve(args.listen_host, args.listen_port))
     except KeyboardInterrupt:
-        print("\nCapture stopped.")
+        pass
     finally:
         relay.close()
 
