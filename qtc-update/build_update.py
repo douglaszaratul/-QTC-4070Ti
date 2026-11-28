@@ -86,6 +86,58 @@ function Prepare-IndependentProxyConfig {
     for ($i=0;$i -lt $lines.Count;$i++) { if ($lines[$i] -match '^rules\s*:') { $ri=$i; break } }
     if ($ri -lt 0) { Stop-WithMessage '代理配置处理失败：找不到 rules。' }
     $safe=$group.Replace('\','\\').Replace('"','\"')
+    # Convert only the isolated MATCH target group to url-test; never touch Clash Verge's source config.
+    $groupStart = -1
+    $groupIndent = -1
+    for ($i=0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^(?<indent>\s*)-\s*name\s*:\s*(?<name>.+?)\s*$') {
+            $candidate = $Matches['name'].Trim().Trim('"').Trim("'")
+            if ($candidate -eq $group) { $groupStart=$i; $groupIndent=$Matches['indent'].Length; break }
+        }
+    }
+    if ($groupStart -lt 0) { Stop-WithMessage ('找不到 MATCH 所指向的代理组：'+$group+'。为避免意外直连，已停止。') }
+    $groupEnd=$lines.Count
+    for ($i=$groupStart+1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^\S' -and $lines[$i] -notmatch '^\s*#') { $groupEnd=$i; break }
+        if ($lines[$i] -match '^(?<indent>\s*)-\s+' -and $Matches['indent'].Length -eq $groupIndent) { $groupEnd=$i; break }
+    }
+    $typeIndex=-1
+    $hasCandidates=$false
+    for ($i=$groupStart+1; $i -lt $groupEnd; $i++) {
+        if ($lines[$i] -match '^\s*type\s*:') { $typeIndex=$i }
+        if ($lines[$i] -match '^\s*(proxies|use|include-all)\s*:') { $hasCandidates=$true }
+    }
+    if (-not $hasCandidates) { Stop-WithMessage ('代理组 '+$group+' 没有可供自动测速的节点列表或 provider。') }
+    if ($typeIndex -ge 0) { $lines[$typeIndex] = ($lines[$typeIndex] -replace ':\s*.*$', ': url-test') }
+    else {
+        $lines = @($lines[0..$groupStart]) + @('    type: url-test') + @($lines[($groupStart+1)..($lines.Count-1)])
+        $groupEnd++
+        $typeIndex=$groupStart+1
+    }
+    $settings = @(
+        @{ key='url'; value='https://www.gstatic.com/generate_204' },
+        @{ key='interval'; value='120' },
+        @{ key='tolerance'; value='150' },
+        @{ key='lazy'; value='false' }
+    )
+    $insertAt=$typeIndex+1
+    foreach ($setting in $settings) {
+        $found=-1
+        for ($i=$groupStart+1; $i -lt $groupEnd; $i++) {
+            if ($lines[$i] -match ('^\s*'+[regex]::Escape($setting.key)+'\s*:')) { $found=$i; break }
+        }
+        $line='    '+$setting.key+': '+$setting.value
+        if ($found -ge 0) { $lines[$found]=$line }
+        else {
+            $list=New-Object 'System.Collections.Generic.List[string]'
+            foreach ($item in $lines) { $list.Add([string]$item) }
+            $list.Insert($insertAt,$line)
+            $lines=$list.ToArray()
+            $insertAt++
+            $groupEnd++
+        }
+    }
+    Write-Host ('QTC 独立代理组已启用自动健康测速与故障切换：'+$group+'（120 秒检查，容差 150ms）') -ForegroundColor Green
     $list=New-Object 'System.Collections.Generic.List[string]'
     foreach ($line in $lines) { $list.Add([string]$line) }
     $list.Insert($ri+1,'  - "DOMAIN,qtc.f2pool.com,'+$safe+'"')
@@ -148,13 +200,13 @@ function Start-IndependentMihomo {
 }
 '''
 
-README = """QTC Miner v2.2.0 - 一键启动独立代理版
+README = """QTC Miner v2.3.0 - 一键启动独立代理与自动故障切换版
 
 这是一个直接双击启动的 Windows x64 QTC 挖矿包，面向 RTX 4070 Ti。
 
 使用方法：
 1. 解压整个 ZIP 到一个固定文件夹。
-2. 确保电脑上 Clash Verge / Clash Verge Rev 已安装，并且至少有一个可用代理节点。首次启动时程序会自动复制本机 Clash Verge 运行配置。
+2. 确保电脑上 Clash Verge / Clash Verge Rev 已安装，并且至少有两个可用代理节点。首次启动时程序会自动复制本机 Clash Verge 运行配置。
 3. 首次启动时确保 Clash Verge 已有可用节点并已生成运行配置；双击 START_QTC_MINING.bat。之后会复用本包保存的独立配置，无需再启动 Clash Verge。无需输入钱包密码、私钥、助记词或 YES。
 4. 程序自动检查配置和代理隧道，通过后直接启动 ForgeMiner。
 
@@ -162,6 +214,8 @@ README = """QTC Miner v2.2.0 - 一键启动独立代理版
 - 内置官方 Mihomo v1.19.34。
 - 矿工固定使用 SOCKS5 127.0.0.1:17905。
 - 不依赖 Clash Verge 的本地监听端口，不修改系统代理，不启用 TUN。
+- QTC 使用独立 url-test 自动测速组：每 120 秒检查节点，容差 150ms；节点不可用或明显变慢时自动切换到健康节点。
+- 自动测速地址为 https://www.gstatic.com/generate_204；矿池 TCP 4500 仍在启动前单独验证。
 - 挖矿启动后可随意切换 Clash Verge 全局/规则模式或退出 Clash Verge；独立 Mihomo 不受影响。
 - 更换订阅/节点后，删除本包 proxy\\profile\\config.yaml 后再启动，即从 Clash Verge 重新导入；如果 Clash Verge 未运行则保留原独立配置。
 - 如果首次自动检测不到 Clash Verge 配置，把完整运行配置复制为 proxy\\config.yaml。配置含订阅令牌和节点凭据，严禁上传或分享。
