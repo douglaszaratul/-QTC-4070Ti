@@ -114,6 +114,12 @@ function Prepare-IndependentProxyConfig {
         $groupEnd++
         $typeIndex=$groupStart+1
     }
+    $cleanGroupLines = New-Object 'System.Collections.Generic.List[string]'
+    for ($i=0; $i -lt $lines.Count; $i++) {
+        if ($i -gt $groupStart -and $i -lt $groupEnd -and $lines[$i] -match '^\s*(url|interval|tolerance|lazy|expected-status)\s*:') { continue }
+        $cleanGroupLines.Add([string]$lines[$i])
+    }
+    $lines = $cleanGroupLines.ToArray()
     $script:QtcProxyGroup = $group
     Write-Host ('QTC 独立代理组已启用鱼池 TCP 主动故障切换：'+$group+'（20 秒检查，连续 3 次失败触发）') -ForegroundColor Green
     $list=New-Object 'System.Collections.Generic.List[string]'
