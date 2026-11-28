@@ -34,6 +34,10 @@ jobs:
           with zipfile.ZipFile(p) as z:
               ps = z.read("Start-QTC-Mining.ps1").decode("utf-8-sig")
           required = [
+              "$ProxyDir = Join-Path $Root 'proxy'",
+              "$ProxyProfileDir = Join-Path $ProxyDir 'profile'",
+              "$ProxyConfig = Join-Path $ProxyProfileDir 'config.yaml'",
+              "$MihomoExe = Join-Path $SoftwareDir",
               "function Start-F2PoolWatchdog",
               "watchdogJob = Start-F2PoolWatchdog",
               "qtc.f2pool.com",
