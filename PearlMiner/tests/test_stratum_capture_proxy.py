@@ -38,7 +38,7 @@ class StratumCaptureTests(unittest.TestCase):
 
     def test_non_json_is_only_counted(self):
         event = MODULE.summarize_message(b"not-json\n")
-        self.assertEqual(event, {"kind": "non_json", "bytes": 8})
+        self.assertEqual(event, {"kind": "non_json", "bytes": 9})
 
 
 if __name__ == "__main__":
