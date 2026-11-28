@@ -6,6 +6,24 @@ from collections import Counter
 from pathlib import Path
 
 
+def _has_pool_error(event: dict) -> bool:
+    """Return True only for a real non-null JSON-RPC error.
+
+    The capture relay intentionally type-tags null scalars as
+    {"type": "NoneType"}. Treat that sentinel as JSON null, not rejection.
+    """
+    if "error" not in event:
+        return False
+    error = event["error"]
+    if error is None:
+        return False
+    if isinstance(error, dict) and set(error) == {"type"} and error["type"] in {
+        "NoneType", "null"
+    }:
+        return False
+    return True
+
+
 def analyze(path: Path) -> dict:
     events = []
     with path.open("r", encoding="utf-8") as handle:
@@ -52,8 +70,9 @@ def analyze(path: Path) -> dict:
 
         if direction == "pool_to_client" and key and key in request_ids:
             original_method = request_ids[key]
-            accepted = event.get("result") is True and "error" not in event
-            rejected = "error" in event and event.get("error") is not None
+            has_error = _has_pool_error(event)
+            accepted = event.get("result") is True and not has_error
+            rejected = has_error
             responses[key] = {"method": original_method, "accepted": accepted, "rejected": rejected}
             if original_method == "mining.submit":
                 if accepted:
@@ -66,8 +85,10 @@ def analyze(path: Path) -> dict:
                 elif rejected:
                     authorize_rejected += 1
 
-        if isinstance(event.get("error"), dict):
-            errors[str(event["error"].get("code", "unknown"))] += 1
+        if _has_pool_error(event):
+            error = event["error"]
+            code = error.get("code", "unknown") if isinstance(error, dict) else "unknown"
+            errors[str(code)] += 1
 
         if method == "mining.notify":
             params = event.get("params", {})
