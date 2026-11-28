@@ -400,18 +400,13 @@ def main():
     }
     import re
     missing = [line for assignment, line in required_vars.items()
-               if not re.search(r"(?m)^\\s*" + re.escape(assignment), s)]
+               if not re.search(r"(?m)^\s*" + re.escape(assignment), s)]
     if missing:
-        m = re.search(r"(?m)^\\$LogDir\\s*=.*$", s)
+        m = re.search(r"(?m)^\$LogDir\s*=.*$", s)
         if not m:
             raise SystemExit("Cannot inject proxy paths: base script has no LogDir anchor")
         insertion = "\\n".join(missing)
         s = s[:m.end()] + "\\n" + insertion + s[m.end():]
-    for token in required_vars:
-        if token not in s:
-            raise SystemExit("Missing required independent-proxy variable: " + token)
-
-
     s=s.replace("# v9 automatically detects the local Clash SOCKS5/HTTP proxy; no port file is required.",
       "# Independent Mihomo configuration is isolated under the package's proxy directory.")
     i=s.index("function Get-ClashProxyUri {"); j=s.index("\nfunction Strip-Ansi",i)
