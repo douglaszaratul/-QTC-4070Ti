@@ -30,6 +30,7 @@ six-pearl-miner 仓库当前可见内容主要是 README/CHANGELOG，未找到�
 4. 运行 ForgeMiner，等它完成连接、收到 job，最好再等到至少一次 share response。
 5. 停止 ForgeMiner，再按 Ctrl+C 停止代理。
 6. 查看 f2pool-stratum-redacted.jsonl。该日志不包含原始账号、密码或 proof 内容，可用于实现并测试 F2Pool adapter。
+7. 运行 `python tools/stratum_replay.py f2pool-stratum-redacted.jsonl`，生成请求/响应关联、authorize 结果、share ACK、notify 字段结构和未响应请求报告。
 
 代理只绑定 loopback，默认转发到 pearl.f2pool.com:5500。不要把监听地址改为公网网卡。
 
