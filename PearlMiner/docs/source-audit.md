@@ -54,3 +54,12 @@ PRL 端点：`stratum+tcp://pearl.f2pool.com:5500`
 ## 共识版本风险
 
 Pearl 主网证书版本持续演进。V3 salted-seed upgrade guide 指出证书版本必须来自 job/template 的 `requiredcertversion`，并按版本选择 seed derivation。官方代码目前还包含 V4/FP8 路径。不得将版本硬编码为 V2 或 V3；每个 job 都要携带版本，并对照当前主网规则和官方测试向量验证。
+
+
+## F2Pool 专用协议与可审计性
+
+F2Pool 2026-11-25 PRL 教程列出 six-pearl-miner，并要求启动时指定 `--protocol f2pool`。6block 的 CHANGELOG 记载该选项于 v0.1.6（2026-07-20）加入；同一软件连接 Fortune Pool 则使用 `--protocol fortune`。因此不同矿池存在专用 dialect，不能默认套用通用 PearlHash handshake。
+
+公开的 6block/pearl-miner 仓库快照中可见 README 和 CHANGELOG，但未找到可审计的协议源文件或许可证文件。项目不复制其二进制或代码，仅把公开文档作为“F2Pool 有专用协议模式”的证据。
+
+为取得真实 wire schema，新增 `tools/stratum_capture_proxy.py`。它在本机 loopback 监听并原样转发 ForgeMiner 到 F2Pool 的 TCP JSON-lines，同时只记录脱敏后的方法、字段名、类型和长度。账号、worker、密码、PlainProof 不写入日志。捕获结果将作为 F2Pool adapter 的协议 fixture 来源。
