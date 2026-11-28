@@ -115,15 +115,6 @@ function Prepare-IndependentProxyConfig {
         $typeIndex=$groupStart+1
     }
     $script:QtcProxyGroup = $group
-    Write-Host ('QTC 独立代理组已设为可控选择组：'+$group+'；运行期间由鱼池 TCP 监测器主动切换节点。') -ForegroundColor Green
-    $list=New-Object 'System.Collections.Generic.List[string]'
-            foreach ($item in $lines) { $list.Add([string]$item) }
-            $list.Insert($insertAt,$line)
-            $lines=$list.ToArray()
-            $insertAt++
-            $groupEnd++
-        }
-    }
     Write-Host ('QTC 独立代理组已启用鱼池 TCP 主动故障切换：'+$group+'（20 秒检查，连续 3 次失败触发）') -ForegroundColor Green
     $list=New-Object 'System.Collections.Generic.List[string]'
     foreach ($line in $lines) { $list.Add([string]$line) }
