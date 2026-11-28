@@ -18,7 +18,7 @@
 
 固定审计 commit：`d6d4d7de10ac7cc80455d928e66bccdc807bd048`，其 `package.json` 版本为 0.9.7。该版本的 GPU 配置列出 Windows + NVIDIA + PearlHash 的 native backend。项目不复制上游代码；Windows 脚本将固定 commit 检出到 `third_party/mo-miner`，按上游开发流程编译和运行。
 
-## 快速开始（Windows）
+## Windows 构建准备
 
 1. 安装 Git for Windows。
 2. 准备 Node.js 24.15+、npm 11.10+、Visual Studio C++ Build Tools、CUDA Toolkit 和上游要求的 DPC++ 工具链。
@@ -34,14 +34,19 @@
 .\scripts\build-and-run-f2pool.ps1 -InstallBuildPrerequisites
 ```
 
-脚本会询问 F2Pool 帐户名，默认 worker 为 `4070ti`。也可显式指定：
+脚本会固定检出上游源码、安装依赖、运行静态检查并生成 F2Pool 配置，但**默认不会启动挖矿**，因为 F2Pool 的专用协议尚未完成验证。它不是预先编译好的安装包。
+
+## F2Pool 协议采集（当前必要步骤）
+
+F2Pool 官方教程要求 six-pearl-miner 使用专用的 `--protocol f2pool`，不能直接假设通用 PearlHash subscribe dialect 可用。先用新增的脱敏 TCP 中继采集你当前 ForgeMiner 的真实通信：
 
 ```powershell
-.\scripts\build-and-run-f2pool.ps1 -F2PoolAccount YOUR_ACCOUNT -Worker 4070ti
+python .\tools\stratum_capture_proxy.py
 ```
 
-首次构建会花较长时间。当前脚本使用上游 Engineering Mode 构建原生 worker；并非预先编译好的安装包。
+临时将 ForgeMiner 的 pool 改为 `stratum+tcp://127.0.0.1:15500`，其余参数保持不变。代理会把消息原样转发给 F2Pool，但日志会遮蔽账号、worker、密码和 proof。详细步骤见 `docs/f2pool-protocol-capture.md`。
 
+只有在捕获并验证实际协议后，才会启用独立 F2Pool adapter。
 ## 0% 开发者费
 
 配置模板 `config/f2pool.example.json` 显式设置：
