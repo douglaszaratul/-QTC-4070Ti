@@ -1,0 +1,32 @@
+name: Temporary Mihomo binary relay
+
+on:
+  push:
+    paths:
+      - ".github/workflows/mihomo-binary-relay.yml"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download official Mihomo Windows x64 release
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-windows-amd64-v1.19.34.zip" \
+            --output mihomo-windows-amd64-v1.19.34.zip
+          echo "f6b855de8722781caea62686f0301f89625fc558d48c1103ffdd98dad7f7f488  mihomo-windows-amd64-v1.19.34.zip" | sha256sum --check
+          unzip -tq mihomo-windows-amd64-v1.19.34.zip
+      - name: Upload temporary binary relay artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mihomo-windows-amd64-v1.19.34
+          path: mihomo-windows-amd64-v1.19.34.zip
+          if-no-files-found: error
+          retention-days: 1
