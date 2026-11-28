@@ -10,8 +10,8 @@
 
 ### 2. PearlHash search kernel
 
-- 独立编写 CUDA kernel。
-- 按共识规范实现 counter RNG、矩阵生成、commitment、noise、GEMM、transcript 和 jackpot target。
+- 以固定版本的上游 PearlHash GPU engine 为性能基线，先复用其 Ada 原生路径；只有 profiling 指出明确瓶颈后才维护独立 kernel patch。
+- 按共识规范验证 counter RNG、矩阵生成、commitment、noise、GEMM、transcript 和 jackpot target。
 - 先通过确定性测试向量与本地 verifier，再做性能优化。
 - 区分 GEMM MAC/s、完整 attempt/s 和矿工对外显示的 TH/s，禁止混用。
 
@@ -24,9 +24,9 @@
 
 ### 4. F2Pool adapter
 
-- 以真实 F2Pool 消息为依据实现独立协议适配。
-- 跟踪 job id、difficulty、extranonce、clean_jobs、submit id、ack/reject reason。
-- 不把官方 gateway 或其他矿池的协议格式直接当作 F2Pool 规范。
+- 先用脱敏 TCP relay 捕获 ForgeMiner 与 F2Pool 的真实 wire messages，再编写独立 F2Pool dialect adapter。
+- 按实际协议追踪 job id、difficulty/target、proof encoding、submit id、ack/reject reason。
+- 不把官方 gateway、mo-miner 通用 PearlHash dialect 或其他矿池协议直接当作 F2Pool 规范。
 
 ### 5. Telemetry
 
