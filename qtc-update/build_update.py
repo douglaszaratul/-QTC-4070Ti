@@ -266,36 +266,21 @@ def main():
     # Replace account reader to fail safely rather than pause for input.
     a=s.index("function Get-F2PoolAccountName {")
     b=s.index("\nfunction Test-TcpListener",a)
-    s=s[:a]+"""function Get-F2PoolAccountName {
-    if (-not (Test-Path -LiteralPath $F2PoolAccountFile -PathType Leaf)) {
-        Stop-WithMessage '缺少 f2pool-account.txt。请在文件中写入你的鱼池账户名。'
-    }
-    try { $account = (Get-Content -LiteralPath $F2PoolAccountFile -Raw -ErrorAction Stop).Trim() }
-    catch { Stop-WithMessage ('无法读取 f2pool-account.txt：' + $_.Exception.Message) }
-    if ($account -notmatch '^[A-Za-z0-9_-]{1,50}
-    ps.write_bytes(b"\xef\xbb\xbf"+s.replace("\n","\r\n").encode("utf-8"))
-    bat=work/"START_QTC_MINING.bat"
-    bt=bat.read_text(encoding="utf-8-sig").replace("title Quantus QTC - f2pool - RTX 4070 Ti","title Quantus QTC - Independent Mihomo - RTX 4070 Ti")
-    bat.write_text(bt.replace("\r\n","\n").replace("\n","\r\n"),encoding="utf-8")
-    (work/"README_FIRST.txt").write_text(README,encoding="utf-8")
-    pr=work/"proxy"; pr.mkdir(exist_ok=True); (pr/"README_PROXY.txt").write_text(PROXY_README,encoding="utf-8")
-    mf=["START_QTC_MINING.bat","Start-QTC-Mining.ps1","README_FIRST.txt","f2pool-account.txt","software/mihomo/mihomo.exe","software/mihomo/UPSTREAM.txt","software/mihomo/.binary-sha256","software/mihomo/LICENSE-GPL-3.0.txt"]
-    (work/"SHA256SUMS.txt").write_text("\n".join(sha(work/x)+"  "+x for x in mf)+"\n",encoding="ascii")
-    if out.exists(): out.unlink()
-    with zipfile.ZipFile(out,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=1) as z:
-        for f in sorted(work.rglob("*")):
-            if f.is_file(): z.write(f,f.relative_to(work).as_posix())
-    with zipfile.ZipFile(out) as z:
-        bad=z.testzip()
-        if bad: raise SystemExit("Bad output member: "+bad)
-    print("Built",out,"bytes",out.stat().st_size,"SHA256",sha(out))
-if __name__=="__main__": main()
-) {
-        Stop-WithMessage 'f2pool-account.txt 中的鱼池账户名格式无效。'
-    }
-    return $account
-}
-""" + s[b:]
+    replacement = "\n".join([
+        "function Get-F2PoolAccountName {",
+        "    if (-not (Test-Path -LiteralPath $F2PoolAccountFile -PathType Leaf)) {",
+        "        Stop-WithMessage '缺少 f2pool-account.txt。请在文件中写入你的鱼池账户名。'",
+        "    }",
+        "    try { $account = (Get-Content -LiteralPath $F2PoolAccountFile -Raw -ErrorAction Stop).Trim() }",
+        "    catch { Stop-WithMessage ('无法读取 f2pool-account.txt：' + $_.Exception.Message) }",
+        "    if ($account -notmatch '^[A-Za-z0-9_-]{1,50}$') {",
+        "        Stop-WithMessage 'f2pool-account.txt 中的鱼池账户名格式无效。'",
+        "    }",
+        "    return $account",
+        "}",
+        ""
+    ])
+    s=s[:a]+replacement+s[b:]
     s=s.replace("Write-Host '本地钱包与恢复短语只保存在本机，不会写进更新包。'","Write-Host '不读取、不解锁、不导出或修改私钥/助记词；仅读取公开收款地址缓存。'")
     s=s.replace("Write-Header '第 1/3 步：下载并校验官方软件'","Write-Header '第 1/2 步：准备矿工程序'")
     s=s.replace("Write-Header '第 2/3 步：检查 QTC 收款钱包并读取鱼池账户'","Write-Header '第 2/2 步：读取现有收款地址和鱼池账户'")
