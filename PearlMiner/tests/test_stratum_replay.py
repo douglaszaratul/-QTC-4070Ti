@@ -14,6 +14,7 @@ class StratumReplayTests(unittest.TestCase):
     def test_correlates_authorize_and_share_acknowledgements(self):
         rows = [
             {"connection": 1, "direction": "client_to_pool", "id": 1, "method": "mining.subscribe"},
+            {"connection": 1, "direction": "pool_to_client", "id": 1, "result": True},
             {"connection": 1, "direction": "client_to_pool", "id": 2, "method": "mining.authorize"},
             {"connection": 1, "direction": "pool_to_client", "id": 2, "result": True},
             {"connection": 1, "direction": "pool_to_client", "id": None, "method": "mining.notify",
