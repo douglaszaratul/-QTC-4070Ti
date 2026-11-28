@@ -224,8 +224,25 @@ def main():
     shutil.copy2("/usr/share/common-licenses/GPL-3",md/"LICENSE-GPL-3.0.txt")
     (md/".binary-sha256").write_text(M_EXE_SHA+"  mihomo.exe\n",encoding="ascii")
     (md/"UPSTREAM.txt").write_text("Mihomo v1.19.34 Windows amd64\nUpstream: https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34\nArchive SHA-256: "+M_ZIP_SHA+"\nEXE SHA-256: "+M_EXE_SHA+"\nLicense: GNU GPL v3.0\n",encoding="utf-8")
+    # Remove the unused Quantus CLI/wallet-management binaries: this miner needs only
+    # the public payout address and the F2Pool account login, never a private key.
+    shutil.rmtree(work/"software"/"quantus-cli",ignore_errors=True)
+    for obsolete in (work/"software").glob("quantus-cli*.zip"):
+        obsolete.unlink(missing_ok=True)
     ps=work/"Start-QTC-Mining.ps1"
     s=ps.read_text(encoding="utf-8-sig").replace("\r\n","\n")
+    s=s.replace("$CliDir = Join-Path $SoftwareDir 'quantus-cli'\n","")
+    s=s.replace("$WalletName = 'qtc4070ti'\n","")
+    s=s.replace("$MnemonicFile = Join-Path $WalletDir 'QTC_RECOVERY_PHRASE_PRIVATE.txt'\n","")
+    s=s.replace("$CliZipName = 'quantus-cli-v2.3.0-x86_64-pc-windows-msvc.zip'\n","")
+    s=s.replace("$CliZip = Join-Path $SoftwareDir $CliZipName\n","")
+    s=s.replace("$CliUrl = 'https://github.com/Quantus-Network/quantus-cli/releases/download/v2.3.0/quantus-cli-v2.3.0-x86_64-pc-windows-msvc.zip'\n","")
+    s=s.replace("$CliSha256 = '88a795f1e1c3598e2eedff1397901079e52f39952b82ad5436df545495163336'\n","")
+    s=s.replace("$SoftwareDir, $MinerDir, $CliDir, $WalletDir, $LogDir","$SoftwareDir, $MinerDir, $WalletDir, $LogDir")
+    # Strip unused wallet-creation, unlock, ACL, and mnemonic-export helpers.
+    helper_start=s.index("function Strip-Ansi([string]$Text) {")
+    helper_end=s.index("\nfunction Try-ReadAddressCache",helper_start)
+    s=s[:helper_start]+s[helper_end:]
     s=s.replace("# Quantus QTC one-click miner for Windows x64 + NVIDIA RTX 4070 Ti - Clash Verge proxy\n# Downloads official release assets, validates SHA-256, reuses the existing local wallet,\n# exports the recovery mnemonic only if missing, then launches ForgeMiner on f2pool.",
       "# Quantus QTC one-click miner for Windows x64 + NVIDIA RTX 4070 Ti - isolated Mihomo proxy\n# Uses a private Mihomo process and a dedicated loopback SOCKS5 port; never changes system proxy/TUN.\n# Reuses the local wallet and launches ForgeMiner on f2pool.")
     s=s.replace("$LogDir = Join-Path $Root 'logs'\n$WalletName = 'qtc4070ti'",
