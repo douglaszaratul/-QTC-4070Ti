@@ -1,0 +1,33 @@
+name: Temporary QTC package relay
+
+on:
+  push:
+    paths:
+      - ".github/workflows/qtc-package-relay.yml"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download published QTC package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://github.com/douglaszaratul/-QTC-4070Ti/releases/download/v2.0.0/QTC_4070Ti_OneClick_v2.zip" \
+            --output QTC_4070Ti_OneClick_v2.zip
+          test "$(stat -c%s QTC_4070Ti_OneClick_v2.zip)" -eq 235388109
+          sha256sum QTC_4070Ti_OneClick_v2.zip
+          unzip -tq QTC_4070Ti_OneClick_v2.zip
+      - name: Upload temporary relay artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qtc-original-package-relay
+          path: QTC_4070Ti_OneClick_v2.zip
+          if-no-files-found: error
+          retention-days: 1
