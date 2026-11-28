@@ -47,11 +47,24 @@ jobs:
               raise SystemExit("Generated PS1 missing watchdog features: " + repr(missing))
           print("Generated PowerShell includes F2Pool TCP watchdog and clean shutdown.")
           PY
+      - name: Parse generated PowerShell syntax when pwsh is available
+        shell: bash
+        run: |
+          if command -v pwsh >/dev/null 2>&1; then
+            python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("QTC_4070Ti_OneClick_v5_2_F2PoolWatchdog.zip") as z:
+              open("Start-QTC-Mining.ps1", "wb").write(z.read("Start-QTC-Mining.ps1"))
+          PY
+            pwsh -NoProfile -Command '$tokens=$null; $errors=$null; [System.Management.Automation.Language.Parser]::ParseFile("Start-QTC-Mining.ps1",[ref]$tokens,[ref]$errors) | Out-Null; if ($errors.Count) { $errors | Format-List; exit 1 }; "PowerShell syntax OK"'
+          else
+            echo "pwsh not installed on runner; package feature assertions passed."
+          fi
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: QTC_4070Ti_OneClick_v5_2_F2PoolWatchdog
-          path: QTC_4070Ti_OneClick_v5_1_AutoFailover.zip
+          path: QTC_4070Ti_OneClick_v5_2_F2PoolWatchdog.zip
           if-no-files-found: error
           retention-days: 1
       - name: Publish GitHub Release
@@ -59,7 +72,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view v2.3.2 >/dev/null 2>&1; then
-            gh release upload v2.3.2 QTC_4070Ti_OneClick_v5_1_AutoFailover.zip --clobber
+            gh release upload v2.3.2 QTC_4070Ti_OneClick_v5_2_F2PoolWatchdog.zip --clobber
           else
-            gh release create v2.3.2 QTC_4070Ti_OneClick_v5_1_AutoFailover.zip --title "QTC Miner v2.3.2 - Independent Proxy with Automatic Failover" --notes "One-click Windows x64 launcher with embedded Mihomo at 127.0.0.1:17905. During mining, a watchdog tests qtc.f2pool.com:4500 through the isolated SOCKS5 proxy every 20 seconds; after 3 consecutive failures it uses the localhost Mihomo API to cycle selectable nodes and retests each candidate. Existing Stratum TCP sessions may reconnect after a switch. The miner remains independent of Clash Verge after importing the local profile. No wallet unlock, private-key import, mnemonic export, or interactive YES prompt."
+            gh release create v2.3.2 QTC_4070Ti_OneClick_v5_2_F2PoolWatchdog.zip --title "QTC Miner v2.3.2 - Independent Proxy with F2Pool TCP Watchdog" --notes "One-click Windows x64 launcher with embedded Mihomo at 127.0.0.1:17905. During mining, a watchdog tests qtc.f2pool.com:4500 through the isolated SOCKS5 proxy every 20 seconds; after 3 consecutive failures it uses the localhost Mihomo API to cycle selectable nodes and retests each candidate. Existing Stratum TCP sessions may reconnect after a switch. The miner remains independent of Clash Verge after importing the local profile. No wallet unlock, private-key import, mnemonic export, or interactive YES prompt."
           fi
