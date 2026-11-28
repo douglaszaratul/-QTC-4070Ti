@@ -29,8 +29,8 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QTC_4070Ti_OneClick_v4_OneClick
-          path: QTC_4070Ti_OneClick_v4_OneClick.zip
+          name: QTC_4070Ti_OneClick_v5_AutoFailover
+          path: QTC_4070Ti_OneClick_v5_AutoFailover.zip
           if-no-files-found: error
           retention-days: 1
       - name: Publish GitHub Release
@@ -38,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view v2.3.0 >/dev/null 2>&1; then
-            gh release upload v2.3.0 QTC_4070Ti_OneClick_v4_OneClick.zip --clobber
+            gh release upload v2.3.0 QTC_4070Ti_OneClick_v5_AutoFailover.zip --clobber
           else
-            gh release create v2.3.0 QTC_4070Ti_OneClick_v4_OneClick.zip --title "QTC Miner v2.3.0 - Independent Proxy with Automatic Failover" --notes "One-click Windows x64 launcher with embedded Mihomo at 127.0.0.1:17905 and automatic url-test node health checks/failover (120s interval, 150ms tolerance). QTC uses an isolated auto-tested proxy group; it does not depend on Clash Verge after importing the local profile. No wallet unlock, private-key import, mnemonic export, or interactive YES prompt."
+            gh release create v2.3.0 QTC_4070Ti_OneClick_v5_AutoFailover.zip --title "QTC Miner v2.3.0 - Independent Proxy with Automatic Failover" --notes "One-click Windows x64 launcher with embedded Mihomo at 127.0.0.1:17905 and automatic url-test node health checks/failover (120s interval, 150ms tolerance). QTC uses an isolated auto-tested proxy group; it does not depend on Clash Verge after importing the local profile. No wallet unlock, private-key import, mnemonic export, or interactive YES prompt."
           fi
