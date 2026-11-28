@@ -19,6 +19,19 @@ class StratumCaptureTests(unittest.TestCase):
         self.assertTrue(fields["worker"]["redacted"])
         self.assertTrue(fields["pass"]["redacted"])
 
+    def test_authorize_preserves_negotiation_metadata_but_redacts_credentials(self):
+        event = MODULE.summarize_message(
+            b'{"id":2,"method":"mining.authorize","params":{"agent":"ForgeMiner/2.1.2","devices":[0],"encoding":["plain","gzip"],"type":"gpu","wallet":"acct-secret","worker":"rig-secret","pass":"pw-secret"}}'
+        )
+        fields = event["params"]["fields"]
+        self.assertEqual(fields["agent"], "ForgeMiner/2.1.2")
+        self.assertEqual(fields["devices"]["items"], [0])
+        self.assertEqual(fields["encoding"]["items"], ["plain", "gzip"])
+        self.assertEqual(fields["type"], "gpu")
+        self.assertTrue(fields["wallet"]["redacted"])
+        self.assertTrue(fields["worker"]["redacted"])
+        self.assertTrue(fields["pass"]["redacted"])
+
     def test_submit_redacts_proof_and_preserves_job_id(self):
         event = MODULE.summarize_message(
             b'{"id":7,"method":"mining.submit","params":{"job_id":"abc_123","plain_proof":"AAAA"}}'
