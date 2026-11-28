@@ -70,7 +70,8 @@ F2Pool 官方 PRL 教程确认端点 `stratum+tcp://pearl.f2pool.com:5500` 和�
 - `docs/telemetry-schema.md` — 遥测事件定义
 - `tools/hashrate_audit.py` — 基准比率计算工具
 - `tools/telemetry_audit.py` — JSONL 遥测审计工具
-- `scripts/build-and-run-f2pool.ps1` — 固定上游、准备配置并启动
+- `scripts/build-and-run-f2pool.ps1` — 固定上游、构建准备；协议未验收前默认不启动挖矿
+- `tools/stratum_capture_proxy.py` — 脱敏采集 ForgeMiner 与 F2Pool 的真实 Stratum 消息
 - `tests/` — 自动化测试
 
 ## 尚未验收的项目
