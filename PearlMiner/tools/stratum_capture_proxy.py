@@ -20,17 +20,23 @@ SAFE_SCALARS = {
 }
 
 
-def describe_value(key: str, value: Any) -> Any:
+def describe_value(key: str, value: Any, depth: int = 0) -> Any:
     normalized = key.lower()
     if normalized in SECRET_KEYS or "proof" in normalized:
         if isinstance(value, (str, bytes, bytearray)):
             return {"redacted": True, "type": type(value).__name__, "length": len(value)}
         return {"redacted": True, "type": type(value).__name__}
     if isinstance(value, dict):
-        return {"type": "object", "keys": sorted(str(k) for k in value.keys())}
+        if depth >= 4:
+            return {"type": "object", "keys": sorted(str(k) for k in value.keys())}
+        return {"type": "object", "fields": {
+            str(k): describe_value(str(k), v, depth + 1)
+            for k, v in sorted(value.items(), key=lambda item: str(item[0]))
+        }}
     if isinstance(value, list):
         return {"type": "array", "length": len(value),
-                "item_types": sorted({type(item).__name__ for item in value})}
+                "items": [describe_value(str(i), item, depth + 1) for i, item in enumerate(value[:8])],
+                "truncated": len(value) > 8}
     if value is None or isinstance(value, (bool, int, float)):
         return value if normalized in SAFE_SCALARS or normalized in {"id", "result", "code"} else {
             "type": type(value).__name__
