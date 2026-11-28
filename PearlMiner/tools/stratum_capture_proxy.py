@@ -95,10 +95,13 @@ def summarize_message(raw: bytes) -> dict[str, Any]:
 
 
 class CaptureRelay:
-    def __init__(self, host: str, port: int, log_path: Path):
+    def __init__(self, host: str, port: int, log_path: Path,
+                 socks5_host: str | None = None, socks5_port: int = 17905):
         self.host = host
         self.port = port
         self.log_path = log_path
+        self.socks5_host = socks5_host
+        self.socks5_port = socks5_port
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self.sequence = 0
         self.log_file = self.log_path.open("a", encoding="utf-8")
