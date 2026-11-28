@@ -11,12 +11,12 @@ from typing import Any
 
 SECRET_KEYS = {
     "wallet", "account", "username", "user", "login", "worker", "password", "pass",
-    "plain_proof", "plain_proof_zst", "proof", "proof_data", "signature",
+    "plain_proof", "plain_proof_zst", "proof", "proof_data", "proof_blob", "proof_bytes", "payload", "signature",
 }
 SAFE_SCALARS = {
     "job_id", "algo", "algorithm", "difficulty", "share_difficulty", "target",
     "cert_version", "certificate_version", "height", "nonce", "version",
-    "proof_encoding", "proof_compression", "encoding", "submit_mode",
+    "proof_encoding", "proof_compression", "encoding", "submit_mode", "method", "jsonrpc",
 }
 
 
@@ -81,7 +81,7 @@ def summarize_message(raw: bytes) -> dict[str, Any]:
         if isinstance(error, dict):
             summary["error"] = {
                 "code": error.get("code"),
-                "message": str(error.get("message", error.get("msg", "")))[:240],
+                "message_length": len(str(error.get("message", error.get("msg", "")))),
             }
         else:
             summary["error"] = describe_value("error", error)
