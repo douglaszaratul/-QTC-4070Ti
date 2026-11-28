@@ -386,13 +386,30 @@ def main():
     s=s.replace("$SoftwareDir, $MinerDir, $CliDir, $WalletDir, $LogDir","$SoftwareDir, $MinerDir, $WalletDir, $LogDir")
     s=s.replace("# Quantus QTC one-click miner for Windows x64 + NVIDIA RTX 4070 Ti - Clash Verge proxy\n# Downloads official release assets, validates SHA-256, reuses the existing local wallet,\n# exports the recovery mnemonic only if missing, then launches ForgeMiner on f2pool.",
       "# Quantus QTC one-click miner for Windows x64 + NVIDIA RTX 4070 Ti - isolated Mihomo proxy\n# Uses a private Mihomo process and a dedicated loopback SOCKS5 port; never changes system proxy/TUN.\n# Reuses the local wallet and launches ForgeMiner on f2pool.")
-    s=s.replace("$LogDir = Join-Path $Root 'logs'\\n",
-      "$LogDir = Join-Path $Root 'logs'\\n$ProxyDir = Join-Path $Root 'proxy'\\n$ProxyProfileDir = Join-Path $ProxyDir 'profile'\\n$ProxyConfig = Join-Path $ProxyProfileDir 'config.yaml'\\n$MihomoExe = Join-Path $SoftwareDir 'mihomo\\\\mihomo.exe'\\n$MihomoPort = 17905\\n$QtcControllerPort = 17906\\n$QtcControllerSecret = 'qtc-local-watchdog-7f9c2e41a8b64d30b5e16c93'\\n$script:QtcProxyGroup = $null\\n$script:MihomoProcess = $null")
-    if "$QtcControllerPort = 17906" not in s:
-        if "$MihomoPort = 17905\n" in s:
-            s=s.replace("$MihomoPort = 17905\n", "$MihomoPort = 17905\n$QtcControllerPort = 17906\n$QtcControllerSecret = 'qtc-local-watchdog-7f9c2e41a8b64d30b5e16c93'\n$script:QtcProxyGroup = $null\n", 1)
-        else:
-            s=s.replace("$LogDir = Join-Path $Root 'logs'\n", "$LogDir = Join-Path $Root 'logs'\n$MihomoPort = 17905\n$QtcControllerPort = 17906\n$QtcControllerSecret = 'qtc-local-watchdog-7f9c2e41a8b64d30b5e16c93'\n$script:QtcProxyGroup = $null\n", 1)
+    # Inject every independent-proxy path explicitly. Do not couple path creation to the watchdog-port check.
+    required_vars = {
+        "$ProxyDir": "$ProxyDir = Join-Path $Root 'proxy'",
+        "$ProxyProfileDir": "$ProxyProfileDir = Join-Path $ProxyDir 'profile'",
+        "$ProxyConfig": "$ProxyConfig = Join-Path $ProxyProfileDir 'config.yaml'",
+        "$MihomoExe": "$MihomoExe = Join-Path $SoftwareDir 'mihomo\\mihomo.exe'",
+        "$MihomoPort": "$MihomoPort = 17905",
+        "$QtcControllerPort": "$QtcControllerPort = 17906",
+        "$QtcControllerSecret": "$QtcControllerSecret = 'qtc-local-watchdog-7f9c2e41a8b64d30b5e16c93'",
+        "$script:QtcProxyGroup": "$script:QtcProxyGroup = $null",
+        "$script:MihomoProcess": "$script:MihomoProcess = $null",
+    }
+    missing = [line for token, line in required_vars.items() if token not in s]
+    if missing:
+        import re
+        m = re.search(r"(?m)^\\$LogDir\\s*=.*$", s)
+        if not m:
+            raise SystemExit("Cannot inject proxy paths: base script has no LogDir anchor")
+        insertion = "\\n".join(missing)
+        s = s[:m.end()] + "\\n" + insertion + s[m.end():]
+    for token in required_vars:
+        if token not in s:
+            raise SystemExit("Missing required independent-proxy variable: " + token)
+
 
     s=s.replace("# v9 automatically detects the local Clash SOCKS5/HTTP proxy; no port file is required.",
       "# Independent Mihomo configuration is isolated under the package's proxy directory.")
