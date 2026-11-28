@@ -116,7 +116,7 @@ function Prepare-IndependentProxyConfig {
     }
     $settings = @(
         @{ key='url'; value='https://www.gstatic.com/generate_204' },
-        @{ key='interval'; value='120' },
+        @{ key='interval'; value='30' },
         @{ key='tolerance'; value='150' },
         @{ key='lazy'; value='false' }
     )
@@ -137,7 +137,7 @@ function Prepare-IndependentProxyConfig {
             $groupEnd++
         }
     }
-    Write-Host ('QTC 独立代理组已启用自动健康测速与故障切换：'+$group+'（120 秒检查，容差 150ms）') -ForegroundColor Green
+    Write-Host ('QTC 独立代理组已启用自动健康测速与故障切换：'+$group+'（30 秒检查，容差 150ms）') -ForegroundColor Green
     $list=New-Object 'System.Collections.Generic.List[string]'
     foreach ($line in $lines) { $list.Add([string]$line) }
     $list.Insert($ri+1,'  - "DOMAIN,qtc.f2pool.com,'+$safe+'"')
@@ -214,7 +214,7 @@ README = """QTC Miner v2.3.0 - 一键启动独立代理与自动故障切换版
 - 内置官方 Mihomo v1.19.34。
 - 矿工固定使用 SOCKS5 127.0.0.1:17905。
 - 不依赖 Clash Verge 的本地监听端口，不修改系统代理，不启用 TUN。
-- QTC 使用独立 url-test 自动测速组：每 120 秒检查节点，容差 150ms；节点不可用或明显变慢时自动切换到健康节点。
+- QTC 使用独立 url-test 自动测速组：每 30 秒检查节点，容差 150ms；节点不可用或明显变慢时自动切换到健康节点。
 - 自动测速地址为 https://www.gstatic.com/generate_204；矿池 TCP 4500 仍在启动前单独验证。
 - 挖矿启动后可随意切换 Clash Verge 全局/规则模式或退出 Clash Verge；独立 Mihomo 不受影响。
 - 更换订阅/节点后，删除本包 proxy\\profile\\config.yaml 后再启动，即从 Clash Verge 重新导入；如果 Clash Verge 未运行则保留原独立配置。
