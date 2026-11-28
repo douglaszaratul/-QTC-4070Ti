@@ -138,7 +138,7 @@ function Start-IndependentMihomo {
         Start-Sleep -Seconds 1
     }
     $diag=''
-    foreach ($p in @($out,$err)) { if (Test-Path $p) { $diag += [Environment]::NewLine+(Get-Content $p -Tail 25 -ErrorAction SilentlyContinue -join [Environment]::NewLine) } }
+    foreach ($p in @($out,$err)) { if (Test-Path $p) { $diag += [Environment]::NewLine+((Get-Content -LiteralPath $p -Tail 25 -ErrorAction SilentlyContinue) -join [Environment]::NewLine) } }
     Stop-IndependentMihomo
     Stop-WithMessage ('独立 Mihomo 无法建立 QTC 隧道，请检查节点和 TCP 4500。'+$diag)
 }
