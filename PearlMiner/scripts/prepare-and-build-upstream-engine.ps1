@@ -56,7 +56,7 @@ try {
     $buildScript = Join-Path $Upstream "scripts\build-sycl-cuda-win.ps1"
     if (-not (Test-Path $buildScript)) { throw "Expected upstream Windows CUDA build script is missing." }
 
-    $args = @(
+    $buildArgs = @(
         "-NoProfile",
         "-ExecutionPolicy", "Bypass",
         "-File", $buildScript,
@@ -64,9 +64,9 @@ try {
         "-CudaArch", $CudaArch,
         "-RequireCuda"
     )
-    if ($Jobs -gt 0) { $args += @("-Jobs", "$Jobs") }
+    if ($Jobs -gt 0) { $buildArgs += @("-Jobs", "$Jobs") }
 
-    & powershell.exe @args
+    & powershell.exe @buildArgs
     if ($LASTEXITCODE -ne 0) {
         throw "Upstream CUDA/SYCL engine build failed ($LASTEXITCODE). See the compiler output above."
     }
