@@ -144,36 +144,39 @@ function Start-IndependentMihomo {
 }
 '''
 
-README = """Quantus QTC - F2Pool 独立代理版 v8
+README = """QTC Miner v2.2.0 - 一键启动独立代理版
 
-基于原始 QTC_4070Ti_OneClick_v2.zip 更新。保留 F2Pool、ForgeMiner 2.1.2、Quantus CLI、钱包读取方式和显卡功耗逻辑；新增独立 Mihomo 核心。
+这是一个直接双击启动的 Windows x64 QTC 挖矿包，面向 RTX 4070 Ti。
 
-独立代理：
-- 内置官方 MetaCubeX Mihomo v1.19.34 Windows x64。
+使用方法：
+1. 解压整个 ZIP 到一个固定文件夹。
+2. 确保电脑上 Clash Verge / Clash Verge Rev 已安装，并且至少有一个可用代理节点。首次启动时程序会自动复制本机 Clash Verge 运行配置。
+3. 双击 START_QTC_MINING.bat。无需输入钱包密码、私钥、助记词或 YES。
+4. 程序自动检查配置和代理隧道，通过后直接启动 ForgeMiner。
+
+代理：
+- 内置官方 Mihomo v1.19.34。
 - 矿工固定使用 SOCKS5 127.0.0.1:17905。
-- 不依赖 Clash Verge 的 7890/7897 端口或规则/全局模式；不启用 TUN、不修改 Windows 系统代理。
-- 启动时自动导入 Clash Verge Rev 运行配置到本包 proxy\\profile；原配置不会被修改。
-- 启动前校验 Mihomo 配置，并实测 qtc.f2pool.com:4500 隧道；失败则不启动矿工。
-- QTC 域名规则强制走 MATCH 规则指向的代理组；若 MATCH 指向 DIRECT/REJECT 则拒绝启动。
-- 挖矿期间切换/退出 Clash Verge 不会影响独立核心。更新订阅或更换节点后，停止并重新启动挖矿以重新导入。
+- 不依赖 Clash Verge 的本地监听端口，不修改系统代理，不启用 TUN。
+- 挖矿启动后可随意切换 Clash Verge 全局/规则模式或退出 Clash Verge；独立 Mihomo 不受影响。
+- 更换订阅/节点后，停止并重新双击启动以重新导入节点配置。
+- 如果首次自动检测不到 Clash Verge 配置，把完整运行配置复制为 proxy\\config.yaml。配置含订阅令牌和节点凭据，严禁上传或分享。
 
-自动导入失败时，把 Clash Verge 当前完整运行配置 clash-verge.yaml 复制到本包 proxy 文件夹并命名为 config.yaml。配置可能含订阅令牌、节点地址、UUID、密码，只保存在本机，不要上传或发送给任何人。详见 proxy\\README_PROXY.txt。
+钱包与鱼池：
+- 本程序不创建钱包、不解锁钱包、不导入/导出私钥或助记词，也不修改 wallet 目录。
+- 只读取 wallet\\wallet-address.txt 中的公开 QTC 地址，用于显示核对。
+- 矿工登录字段使用 f2pool-account.txt 中的鱼池账户名（默认 douglaszaratul）加矿机名 rig4070ti。
+- 请确保已在 F2Pool 网页的 QTC Payout Settings 中绑定正确收款地址。矿工不会使用私钥。
+- 矿池：qtc.f2pool.com:4500；PPLNS。鱼池费 1%，ForgeMiner 开发者费 1%，名义合计约 2%。
 
-挖矿配置：F2Pool QTC，stratum+tcp://qtc.f2pool.com:4500，PPLNS；鱼池矿池费 1%，ForgeMiner 开发者费 1%，名义合计约 2%（以官方实际页面为准）。
-鱼池账户名在 f2pool-account.txt；默认矿机名 rig4070ti。鱼池收款地址须在网页 Payout Settings 设置，矿工登录字段使用“账户名.矿机名”。
+停止挖矿：在启动窗口按 Ctrl+C。程序会关闭本次启动的 Mihomo，并尝试恢复 GPU 原功耗上限。
 
-安装：停止旧矿工；解压到原文件夹上一级；覆盖 START_QTC_MINING.bat、Start-QTC-Mining.ps1、README_FIRST.txt，并添加 software\\mihomo 和 proxy 目录。不要删除本机已有 wallet 文件夹或 software\\quantus-cli。启动后确认收款地址并输入 YES。
+重要：不要把私钥、助记词、钱包密码或代理订阅配置放进 ZIP、GitHub 或发给任何人。保留你已经单独备份的私钥。程序不联网上传这些资料。
 
-本包只含公开 QTC 地址缓存和鱼池账户名，不含私钥或恢复助记词。恢复短语若导出只保存在本机 wallet 文件夹，必须离线保密备份。GPU 功耗目标 190W；驱动拒绝时按当前设置继续，退出时尝试恢复原功耗上限。
-
-来源：
-ForgeMiner：https://github.com/0xHashRaptor/ForgeMiner
-Quantus CLI：https://github.com/Quantus-Network/quantus-cli
-Mihomo v1.19.34：https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34
-Mihomo GPL v3 license 随包附带。Mihomo ZIP SHA-256：f6b855de8722781caea62686f0301f89625fc558d48c1103ffdd98dad7f7f488
+Mihomo v1.19.34 官方来源：https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34
+Mihomo ZIP SHA-256：f6b855de8722781caea62686f0301f89625fc558d48c1103ffdd98dad7f7f488
 Mihomo EXE SHA-256：3252ed9449c0e904fd07452b18366b90da77e14a5696e567de11d7839d6cf4b6
-
-原包中的历史日志和备用 Suprminer 文件夹保留；不删除原有钱包或其他软件目录。
+GNU GPL v3.0 license 随包附带。
 """
 PROXY_README = """独立代理配置说明（Mihomo）
 
