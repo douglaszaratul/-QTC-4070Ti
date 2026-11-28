@@ -30,7 +30,11 @@ Mo-Miner 当前源码实现 PearlHash 标准 subscribe dialect：
 3. 接收 object-param `mining.notify`
 4. 提交 object-param `mining.submit`，包含 `job_id` 与 `plain_proof`
 
-但 F2Pool 官方教程没有公开该端点的 JSON-RPC 消息结构。因此**不能声称已证明 F2Pool 与该 dialect 兼容**。集成配置先显式选择 `protocol: pearlhash`，使用 debug 日志观察实际响应；若 F2Pool 返回 method not supported / params type 错误，再基于脱敏 wire log 实现 F2Pool 专用 dialect。不能盲目把 `use_subscribe=false` 当成解决方案，因为这会切换到另一种 login dialect，也未证实 F2Pool 接受。
+但 F2Pool 官方教程没有公开该端点的 JSON-RPC 消息结构。更重要的是，6block 的 six-pearl-miner README 明确要求 F2Pool 使用 `--protocol f2pool`，而其 Fortune Pool 使用 `--protocol fortune`；CHANGELOG 记载 v0.1.6 加入 F2Pool 支持。因此 F2Pool 确实存在单独协议适配的证据，不能声称通用 PearlHash dialect 已兼容。six-pearl-miner 当前公开仓库未找到协议源文件或许可证文件，本项目不复制其代码或二进制。我们新增脱敏 TCP 中继，通过用户当前 ForgeMiner 与真实 F2Pool 通信采集 JSON-RPC 形态，再实现自有 adapter。不能盲目把 `use_subscribe=false` 当成解决方案，因为这会切换到另一种 login dialect，也未证实 F2Pool 接受。
+
+协议参考：
+- https://github.com/6block/pearl-miner
+- https://github.com/6block/pearl-miner/blob/master/CHANGELOG.md
 
 ## 0% 开发者费
 
