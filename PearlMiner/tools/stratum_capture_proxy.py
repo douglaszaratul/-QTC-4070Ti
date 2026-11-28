@@ -216,7 +216,10 @@ class CaptureRelay:
         server = await asyncio.start_server(accepted, listen_host, listen_port, limit=1 << 20)
         sockets = ", ".join(str(sock.getsockname()) for sock in (server.sockets or []))
         print(f"Capture relay listening on {sockets}")
-        if self.socks5_host:\n            print(f"Forwarding to {self.host}:{self.port} via SOCKS5 {self.socks5_host}:{self.socks5_port}")\n        else:\n            print(f"Forwarding directly to {self.host}:{self.port} (no SOCKS5 proxy)")
+        if self.socks5_host:
+            print(f"Forwarding to {self.host}:{self.port} via SOCKS5 {self.socks5_host}:{self.socks5_port}")
+        else:
+            print(f"Forwarding directly to {self.host}:{self.port} (no SOCKS5 proxy)")
         print(f"Redacted log: {self.log_path}")
         print("Point the miner at stratum+tcp://127.0.0.1:15500. Ctrl+C to stop.")
         async with server:
@@ -229,7 +232,9 @@ class CaptureRelay:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-host", default="pearl.f2pool.com")
-    parser.add_argument("--upstream-port", type=int, default=5500)\n    parser.add_argument("--socks5-host", default=None, help="Optional SOCKS5 proxy host, e.g. 127.0.0.1")\n    parser.add_argument("--socks5-port", type=int, default=17905, help="SOCKS5 proxy port (default: 17905)")
+    parser.add_argument("--upstream-port", type=int, default=5500)
+    parser.add_argument("--socks5-host", default=None, help="Optional SOCKS5 proxy host, e.g. 127.0.0.1")
+    parser.add_argument("--socks5-port", type=int, default=17905, help="SOCKS5 proxy port (default: 17905)")
     parser.add_argument("--listen-host", default="127.0.0.1")
     parser.add_argument("--listen-port", type=int, default=15500)
     parser.add_argument("--log", type=Path, default=Path("f2pool-stratum-redacted.jsonl"))
