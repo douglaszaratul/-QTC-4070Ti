@@ -117,12 +117,56 @@ class CaptureRelay:
         method = event.get("method", event.get("kind", "message"))
         print(f"[{connection_id}:{self.sequence}] {direction} {method} ({event['bytes']} bytes)")
 
+    async def open_upstream(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        if not self.socks5_host:
+            return await asyncio.wait_for(asyncio.open_connection(self.host, self.port), timeout=20)
+
+        reader, writer = await asyncio.wait_for(
+            asyncio.open_connection(self.socks5_host, self.socks5_port), timeout=10
+        )
+        try:
+            # SOCKS5 no-authentication negotiation.
+            writer.write(b"\\x05\\x01\\x00")
+            await writer.drain()
+            version, method = await asyncio.wait_for(reader.readexactly(2), timeout=10)
+            if version != 5 or method != 0:
+                raise OSError(f"SOCKS5 proxy rejected no-auth negotiation: version={version}, method={method}")
+
+            host_bytes = self.host.encode("idna")
+            if len(host_bytes) > 255:
+                raise ValueError("upstream hostname is too long for SOCKS5")
+            request = b"\\x05\\x01\\x00\\x03" + bytes([len(host_bytes)]) + host_bytes + self.port.to_bytes(2, "big")
+            writer.write(request)
+            await writer.drain()
+            header = await asyncio.wait_for(reader.readexactly(4), timeout=20)
+            version, reply, _reserved, atyp = header
+            if version != 5 or reply != 0:
+                raise OSError(f"SOCKS5 CONNECT failed: version={version}, reply={reply}")
+            if atyp == 1:
+                await reader.readexactly(4)
+            elif atyp == 3:
+                name_len = (await reader.readexactly(1))[0]
+                await reader.readexactly(name_len)
+            elif atyp == 4:
+                await reader.readexactly(16)
+            else:
+                raise OSError(f"SOCKS5 returned unknown address type: {atyp}")
+            await reader.readexactly(2)
+            return reader, writer
+        except Exception:
+            writer.close()
+            try:
+                await writer.wait_closed()
+            except OSError:
+                pass
+            raise
+
     async def handle(self, client_reader: asyncio.StreamReader,
                      client_writer: asyncio.StreamWriter, connection_id: int) -> None:
         peer = client_writer.get_extra_info("peername")
         print(f"[{connection_id}] client connected: {peer}")
         try:
-            upstream_reader, upstream_writer = await asyncio.open_connection(self.host, self.port)
+            upstream_reader, upstream_writer = await self.open_upstream()
 
             async def pump(reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
                            direction: str) -> None:
@@ -169,7 +213,7 @@ class CaptureRelay:
         server = await asyncio.start_server(accepted, listen_host, listen_port, limit=1 << 20)
         sockets = ", ".join(str(sock.getsockname()) for sock in (server.sockets or []))
         print(f"Capture relay listening on {sockets}")
-        print(f"Forwarding to {self.host}:{self.port}")
+        if self.socks5_host:\n            print(f"Forwarding to {self.host}:{self.port} via SOCKS5 {self.socks5_host}:{self.socks5_port}")\n        else:\n            print(f"Forwarding directly to {self.host}:{self.port} (no SOCKS5 proxy)")
         print(f"Redacted log: {self.log_path}")
         print("Point the miner at stratum+tcp://127.0.0.1:15500. Ctrl+C to stop.")
         async with server:
@@ -182,16 +226,16 @@ class CaptureRelay:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-host", default="pearl.f2pool.com")
-    parser.add_argument("--upstream-port", type=int, default=5500)
+    parser.add_argument("--upstream-port", type=int, default=5500)\n    parser.add_argument("--socks5-host", default=None, help="Optional SOCKS5 proxy host, e.g. 127.0.0.1")\n    parser.add_argument("--socks5-port", type=int, default=17905, help="SOCKS5 proxy port (default: 17905)")
     parser.add_argument("--listen-host", default="127.0.0.1")
     parser.add_argument("--listen-port", type=int, default=15500)
     parser.add_argument("--log", type=Path, default=Path("f2pool-stratum-redacted.jsonl"))
     args = parser.parse_args()
-    if not (1 <= args.upstream_port <= 65535 and 1 <= args.listen_port <= 65535):
+    if not (1 <= args.upstream_port <= 65535 and 1 <= args.listen_port <= 65535 and 1 <= args.socks5_port <= 65535):
         parser.error("ports must be between 1 and 65535")
     if args.listen_host not in {"127.0.0.1", "::1", "localhost"}:
         parser.error("for safety, the capture relay may listen only on loopback")
-    relay = CaptureRelay(args.upstream_host, args.upstream_port, args.log)
+    relay = CaptureRelay(args.upstream_host, args.upstream_port, args.log, args.socks5_host, args.socks5_port)
     try:
         asyncio.run(relay.serve(args.listen_host, args.listen_port))
     except KeyboardInterrupt:
