@@ -1,29 +1,28 @@
 # PearlMiner notices
 
-## Planned PearlHash CUDA engine reuse
+## PearlHash engine
 
-The project is evaluating integration of the PearlHash GPU engine from:
+The project integrates the upstream source at build time; it does not vendor upstream files in this repository.
 
 - Project: https://github.com/MoneroOcean/mo-miner
-- Audited upstream commit: `a2f85d6183c06fcd09158bb22232cfebf5c8266a`
-- Relevant source directory: `sycl/pearlhash/`
-- Copyright: © 2023–2026 MoneroOcean
+- Audited commit: `d6d4d7de10ac7cc80455d928e66bccdc807bd048`
+- Audited package version: `0.9.7`
 - License: GNU GPL version 3 or later
+- License text: `LICENSE`
 
-The upstream engine is not yet vendored in this repository. This notice records provenance and the intended license path only. Before any binary release, the exact imported files, upstream commit, modifications, build scripts, and corresponding source must be recorded here.
+The build script checks out the exact commit into `third_party/mo-miner`. Any binary distribution must include the corresponding source, required notices, license text, and modifications/build instructions required by GPL-3.0-or-later.
 
 ## Pearl protocol reference
 
 - https://github.com/pearl-research-labs/pearl
-- The Pearl reference implementation is ISC-licensed, subject to each subdirectory's own notices.
+
+The Pearl reference repository has its own license notices; inspect the exact subdirectory before copying any source.
 
 ## Third-party code not copied
 
 - https://github.com/PrimeAI-Foundation/Pearl-Miner — not copied due to its custom license and distribution restrictions.
-- https://github.com/BigShoots/IAminer — inspected for provenance and implementation notes; not copied. Its PearlHash engine is itself identified as GPL-3.0 code from MoneroOcean mo-miner.
+- https://github.com/BigShoots/IAminer — inspected for provenance and implementation notes; no source copied.
 
-## License policy
+## Fee policy
 
-PearlMiner is licensed under GPL-3.0-or-later to permit a compliant integration path with the selected upstream CUDA engine. The miner will not charge a developer fee. This does not waive any pool fee imposed by the selected pool.
-
-This file is a technical provenance record, not legal advice.
+The configured miner donation pool is disabled. This does not eliminate the independent mining-pool fee charged by F2Pool. This notice is a technical provenance record, not legal advice.
