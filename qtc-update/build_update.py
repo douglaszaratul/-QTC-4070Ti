@@ -39,6 +39,10 @@ function Import-IndependentProxyConfig {
         Write-Host '使用 proxy\config.yaml 中的独立代理配置。' -ForegroundColor Green
         return
     }
+    if (Test-Path -LiteralPath $ProxyConfig -PathType Leaf) {
+        Write-Host '使用本包上次保存的独立代理配置；无需启动 Clash Verge。' -ForegroundColor Green
+        return
+    }
     $roots = @()
     if ($env:APPDATA) {
         $roots += (Join-Path $env:APPDATA 'io.github.clash-verge-rev.clash-verge-rev')
@@ -151,7 +155,7 @@ README = """QTC Miner v2.2.0 - 一键启动独立代理版
 使用方法：
 1. 解压整个 ZIP 到一个固定文件夹。
 2. 确保电脑上 Clash Verge / Clash Verge Rev 已安装，并且至少有一个可用代理节点。首次启动时程序会自动复制本机 Clash Verge 运行配置。
-3. 双击 START_QTC_MINING.bat。无需输入钱包密码、私钥、助记词或 YES。
+3. 首次启动时确保 Clash Verge 已有可用节点并已生成运行配置；双击 START_QTC_MINING.bat。之后会复用本包保存的独立配置，无需再启动 Clash Verge。无需输入钱包密码、私钥、助记词或 YES。
 4. 程序自动检查配置和代理隧道，通过后直接启动 ForgeMiner。
 
 代理：
@@ -159,7 +163,7 @@ README = """QTC Miner v2.2.0 - 一键启动独立代理版
 - 矿工固定使用 SOCKS5 127.0.0.1:17905。
 - 不依赖 Clash Verge 的本地监听端口，不修改系统代理，不启用 TUN。
 - 挖矿启动后可随意切换 Clash Verge 全局/规则模式或退出 Clash Verge；独立 Mihomo 不受影响。
-- 更换订阅/节点后，停止并重新双击启动以重新导入节点配置。
+- 更换订阅/节点后，删除本包 proxy\\profile\\config.yaml 后再启动，即从 Clash Verge 重新导入；如果 Clash Verge 未运行则保留原独立配置。
 - 如果首次自动检测不到 Clash Verge 配置，把完整运行配置复制为 proxy\\config.yaml。配置含订阅令牌和节点凭据，严禁上传或分享。
 
 钱包与鱼池：
