@@ -405,8 +405,8 @@ def main():
         m = re.search(r"(?m)^\$LogDir\s*=.*$", s)
         if not m:
             raise SystemExit("Cannot inject proxy paths: base script has no LogDir anchor")
-        insertion = "\\n".join(missing)
-        s = s[:m.end()] + "\\n" + insertion + s[m.end():]
+        insertion = "\n".join(missing)
+        s = s[:m.end()] + "\n" + insertion + s[m.end():]
     s=s.replace("# v9 automatically detects the local Clash SOCKS5/HTTP proxy; no port file is required.",
       "# Independent Mihomo configuration is isolated under the package's proxy directory.")
     i=s.index("function Get-ClashProxyUri {"); j=s.index("\nfunction Strip-Ansi",i)
