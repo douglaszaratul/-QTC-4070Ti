@@ -129,7 +129,7 @@ class CaptureRelay:
         )
         try:
             # SOCKS5 no-authentication negotiation.
-            writer.write(b"\\x05\\x01\\x00")
+            writer.write(b"\x05\x01\x00")
             await writer.drain()
             version, method = await asyncio.wait_for(reader.readexactly(2), timeout=10)
             if version != 5 or method != 0:
@@ -138,7 +138,7 @@ class CaptureRelay:
             host_bytes = self.host.encode("idna")
             if len(host_bytes) > 255:
                 raise ValueError("upstream hostname is too long for SOCKS5")
-            request = b"\\x05\\x01\\x00\\x03" + bytes([len(host_bytes)]) + host_bytes + self.port.to_bytes(2, "big")
+            request = b"\x05\x01\x00\x03" + bytes([len(host_bytes)]) + host_bytes + self.port.to_bytes(2, "big")
             writer.write(request)
             await writer.drain()
             header = await asyncio.wait_for(reader.readexactly(4), timeout=20)
