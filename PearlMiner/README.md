@@ -29,7 +29,7 @@
 
 `plain_proof` 在日志中被完整脱敏，不能从这份日志反推出 proof 编码或生成算法。144/144 表示矿池对提交返回了正向协议应答，不等于已独立核验账户记账或收益。完整边界和实现要求见 [F2Pool wire observations](docs/f2pool-wire-observations.md)。
 
-外部协议交叉验证：6block 的公开 README 明确要求 F2Pool 使用 `--protocol f2pool`，登录参数将账户与 worker 分开。这进一步说明不能把通用 PearlHash subscribe 方言直接当作 F2Pool 规范。项目不复制其闭源实现或二进制。
+外部协议交叉验证：6block 的公开 README 明确要求 F2Pool 使用 `--protocol f2pool`，登录参数将账户与 worker 分开。进一步审计固定版本 Mo-Miner 后发现：其 PearlHash 默认握手为 `mining.subscribe` + `mining.authorize {wallet,worker,pass}`；关闭 subscribe 后走的是另一套 `login` 消息；其 PearlHash submit builder 还强制要求 `jackpot` 和 `adjustment_factor`，并会把这两个字段附加到提交中。与本次 ForgeMiner 抓包中的 authorize 字段和 `{job_id,plain_proof}` 提交形态不一致。因此 Mo-Miner 可以作为待评估的算力引擎，但不能不改协议层就直连 F2Pool。项目不复制 6block 的闭源实现或二进制。
 
 ## Windows 构建准备
 
