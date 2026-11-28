@@ -15,7 +15,7 @@ $UpstreamCommit = "d6d4d7de10ac7cc80455d928e66bccdc807bd048"
 $UpstreamUrl = "https://github.com/MoneroOcean/mo-miner.git"
 $Upstream = Join-Path $ProjectRoot "third_party\mo-miner"
 $ConfigDir = Join-Path $ProjectRoot "config"
-$ConfigPath = Join-Path $ConfigDir "f2pool.json"
+$ConfigPath = Join-Path $ConfigDir "f2pool-experimental-generic.json"
 
 function Invoke-Checked([string]$Program, [string[]]$Arguments, [string]$WorkingDirectory) {
     Push-Location $WorkingDirectory
