@@ -5,7 +5,8 @@ param(
     [string]$Worker = "4070ti",
     [switch]$InstallBuildPrerequisites,
     [switch]$SkipChecks,
-    [switch]$Tune
+    [switch]$Tune,
+    [switch]$AllowUnverifiedGenericDialect
 )
 
 $ErrorActionPreference = "Stop"
@@ -108,6 +109,15 @@ Write-Host "Wrote F2Pool config: $ConfigPath"
 Write-Host "Developer donation pool: DISABLED (pool_ids.donate = null)"
 if ($Tune) { Write-Host "One-shot GPU tuning: ENABLED (may take longer)" } else { Write-Host "One-shot GPU tuning: disabled; use -Tune for a bounded tuning pass" }
 Write-Host "Pool fee is separate and is not modified by this setting."
+
+if (-not $AllowUnverifiedGenericDialect) {
+    Write-Host ""
+    Write-Host "Build/config preparation completed. Mining was NOT started."
+    Write-Host "F2Pool requires a pool-specific protocol; generic PearlHash compatibility is unverified."
+    Write-Host "Capture the actual F2Pool protocol with tools/stratum_capture_proxy.py before enabling this path."
+    Write-Host "Only for a controlled diagnostic attempt, rerun with -AllowUnverifiedGenericDialect."
+    return
+}
 
 $oldBackend = $env:MOM_GPU_BACKEND
 try {
