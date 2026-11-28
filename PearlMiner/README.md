@@ -38,13 +38,13 @@
 3. 在 PowerShell 运行：
 
 ```powershell
-.\\scripts\\build-and-run-f2pool.ps1
+.\scripts\build-and-run-f2pool.ps1
 ```
 
 如需脚本调用上游安装器配置构建依赖，可使用管理员 PowerShell：
 
 ```powershell
-.\\scripts\\build-and-run-f2pool.ps1 -InstallBuildPrerequisites
+.\scripts\build-and-run-f2pool.ps1 -InstallBuildPrerequisites
 ```
 
 脚本会固定检出上游源码、安装依赖、运行静态检查并生成实验性 F2Pool 配置。由于 F2Pool 专用 proof codec 尚未完成审计，默认不会启动挖矿；`-AllowUnverifiedGenericDialect` 仅用于受控诊断，不是正式可用模式。
