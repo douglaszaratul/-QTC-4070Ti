@@ -16,7 +16,20 @@
 
 上游：`MoneroOcean/mo-miner`，GPL-3.0-or-later。
 
-固定审计 commit：`d6d4d7de10ac7cc80455d928e66bccdc807bd048`，其 `package.json` 版本为 0.9.7。该版本的 GPU 配置列出 Windows + NVIDIA + PearlHash 的 native backend。项目不复制上游代码；Windows 脚本将固定 commit 检出到 `third_party/mo-miner`，按上游开发流程编译和运行。
+固定审计 commit：`d6d4d7de10ac7cc80455d928e66bccdc807bd048`（package.json 版本 0.9.7）。该版本的 GPU 配置列出 Windows + NVIDIA + PearlHash 的 native backend。项目不复制上游代码；Windows 脚本将固定 commit 检出到 `third_party/mo-miner`，按上游开发流程编译和运行。
+
+## F2Pool 协议：已完成真实流量采集
+
+2026-11-28 使用你的 ForgeMiner 2.1.2 通过本项目脱敏中继采集了 F2Pool 真实通信。**347 条记录 / 约 41 分 51 秒：1 次 authorize 成功、57 次 job 通知、144 次 submit 全部收到 `result:true`，未观察到拒绝响应。**
+
+已经确认的消息形态：
+- `mining.authorize`：对象参数，含 agent、devices、encoding、type、账号和 worker 信息。
+- `mining.notify`：对象参数，含 `cert_version`、`header`、`height`、`job_id`、`target`。
+- `mining.submit`：对象参数，含 `job_id`、`plain_proof`。
+
+`plain_proof` 在日志中被完整脱敏，不能从这份日志反推出 proof 编码或生成算法。144/144 表示矿池对提交返回了正向协议应答，不等于已独立核验账户记账或收益。完整边界和实现要求见 [F2Pool wire observations](docs/f2pool-wire-observations.md)。
+
+外部协议交叉验证：6block 的公开 README 明确要求 F2Pool 使用 `--protocol f2pool`，登录参数将账户与 worker 分开。这进一步说明不能把通用 PearlHash subscribe 方言直接当作 F2Pool 规范。项目不复制其闭源实现或二进制。
 
 ## Windows 构建准备
 
@@ -25,62 +38,40 @@
 3. 在 PowerShell 运行：
 
 ```powershell
-.\scripts\build-and-run-f2pool.ps1
+.\\scripts\\build-and-run-f2pool.ps1
 ```
 
 如需脚本调用上游安装器配置构建依赖，可使用管理员 PowerShell：
 
 ```powershell
-.\scripts\build-and-run-f2pool.ps1 -InstallBuildPrerequisites
+.\\scripts\\build-and-run-f2pool.ps1 -InstallBuildPrerequisites
 ```
 
-脚本会固定检出上游源码、安装依赖、运行静态检查并生成 F2Pool 配置，但**默认不会启动挖矿**，因为 F2Pool 的专用协议尚未完成验证。它不是预先编译好的安装包。
+脚本会固定检出上游源码、安装依赖、运行静态检查并生成实验性 F2Pool 配置。由于 F2Pool 专用 proof codec 尚未完成审计，默认不会启动挖矿；`-AllowUnverifiedGenericDialect` 仅用于受控诊断，不是正式可用模式。
 
-## F2Pool 协议采集（当前必要步骤）
-
-F2Pool 官方教程要求 six-pearl-miner 使用专用的 `--protocol f2pool`，不能直接假设通用 PearlHash subscribe dialect 可用。先用新增的脱敏 TCP 中继采集你当前 ForgeMiner 的真实通信：
-
-```powershell
-python .\tools\stratum_capture_proxy.py
-```
-
-临时将 ForgeMiner 的 pool 改为 `stratum+tcp://127.0.0.1:15500`，其余参数保持不变。代理会把消息原样转发给 F2Pool，但日志会遮蔽账号、worker、密码和 proof。详细步骤见 `docs/f2pool-protocol-capture.md`。
-
-只有在捕获并验证实际协议后，才会启用独立 F2Pool adapter。
 ## 0% 开发者费
 
-配置模板 `config/f2pool.example.json` 显式设置：
-
-```json
-"pool_ids": { "primary": 0, "donate": null }
-```
-
-这是上游关闭 donation mining 的正式配置方式。F2Pool 当前 PRL 矿池费率另计，不能将关闭开发者捐赠误称为矿池费率为零。
-
-## F2Pool 协议状态
-
-F2Pool 官方 PRL 教程确认端点 `stratum+tcp://pearl.f2pool.com:5500` 和帐户名/worker 登录方式，但没有公开完整 JSON-RPC 消息结构。
-
-当前集成先使用上游 PearlHash subscribe dialect（subscribe 后立即 authorize）。这条握手是否被 F2Pool 端点接受，必须通过实际连接日志确认；不能把其他矿池的协议文档当成 F2Pool 规范。详见 `docs/upstream-integration.md`。
+配置模板显式设置 `pool_ids.donate = null`，这是上游关闭 donation mining 的配置方式。它关闭矿工开发者捐赠时段，不影响 F2Pool 自身矿池费。
 
 ## 文件
 
-- `docs/upstream-integration.md` — 上游版本、F2Pool 协议和零捐赠审计
+- `docs/upstream-integration.md` — 上游版本、许可证和协议适配审计
+- `docs/f2pool-wire-observations.md` — 真实抓包观察与 adapter 约束
+- `docs/f2pool-protocol-capture.md` — 脱敏采集步骤
 - `docs/hashrate-method.md` — 本地/矿池算力差异排查
 - `docs/telemetry-schema.md` — 遥测事件定义
 - `tools/hashrate_audit.py` — 基准比率计算工具
 - `tools/telemetry_audit.py` — JSONL 遥测审计工具
-- `scripts/build-and-run-f2pool.ps1` — 固定上游、构建准备；协议未验收前默认不启动挖矿
-- `tools/stratum_capture_proxy.py` — 脱敏采集 ForgeMiner 与 F2Pool 的真实 Stratum 消息
+- `tools/stratum_capture_proxy.py` — 脱敏采集真实 Stratum 消息
 - `tools/stratum_replay.py` — 离线分析请求/响应和 Accepted/Rejected
 - `tests/` — 自动化测试
 
-## 尚未验收的项目
+## 尚未验收
 
-- 用户 4070 Ti 上的 Windows 编译结果。
-- PearlHash GPU correctness / proof 验证。
-- F2Pool 实际 authorize、job 下发和 Accepted share。
-- 4070 Ti 与 ForgeMiner 同功耗对照。
+- 用户 RTX 4070 Ti 上的 Windows 编译和 GPU correctness。
+- F2Pool 专用 proof codec 的可审计实现与独立 adapter。
+- 独立程序在 F2Pool 的真实 Accepted share 和账户记账。
+- 与 ForgeMiner 同功耗、同时间窗的有效算力对照。
 - 独立代理与最终一键安装包。
 
-在这些项目通过实机测试前，不发布“已可稳定挖矿”或性能提升承诺。
+在这些门槛通过前，不发布“已可稳定挖矿”或性能提升承诺。
