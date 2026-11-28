@@ -246,7 +246,7 @@ def main():
     (work/"README_FIRST.txt").write_text(README,encoding="utf-8")
     pr=work/"proxy"; pr.mkdir(exist_ok=True); (pr/"README_PROXY.txt").write_text(PROXY_README,encoding="utf-8")
     mf=["START_QTC_MINING.bat","Start-QTC-Mining.ps1","README_FIRST.txt","f2pool-account.txt","software/mihomo/mihomo.exe","software/mihomo/UPSTREAM.txt","software/mihomo/.binary-sha256","software/mihomo/LICENSE-GPL-3.0.txt"]
-    (work/"SHA256SUMS.txt").write_text("\n".join(sha(work/x)+"  "+x.replace("/",chr(92)) for x in mf)+"\n",encoding="ascii")
+    (work/"SHA256SUMS.txt").write_text("\n".join(sha(work/x)+"  "+x for x in mf)+"\n",encoding="ascii")
     if out.exists(): out.unlink()
     with zipfile.ZipFile(out,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=1) as z:
         for f in sorted(work.rglob("*")):
