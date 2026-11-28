@@ -64,7 +64,7 @@ $npm = Get-Command npm -ErrorAction SilentlyContinue
 if (-not $node -or -not $npm) { throw "Install Node.js 24.15+ and npm 11.10+ (or use -InstallBuildPrerequisites)." }
 $nodeVersion = (& node --version).Trim()
 $npmVersion = (& npm --version).Trim()
-if ($nodeVersion -notmatch '^v(2[4-9]|[3-9][0-9])\.' ) { throw "Node.js 24.15+ required; found $nodeVersion" }
+if ([version]($nodeVersion -replace '^v','') -lt [version]'24.15.0') { throw "Node.js 24.15+ required; found $nodeVersion" }
 if ([version]($npmVersion -replace '^v','') -lt [version]'11.10.0') { throw "npm 11.10+ required; found $npmVersion" }
 
 if (-not $SkipChecks) {
