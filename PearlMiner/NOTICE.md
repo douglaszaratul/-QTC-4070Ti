@@ -20,6 +20,8 @@ The Pearl reference repository has its own license notices; inspect the exact su
 
 ## Third-party code not copied
 
+- https://github.com/6block/pearl-miner — its README documents a dedicated F2Pool protocol selector, but no auditable source or license file was found in the public repository snapshot. No code or binary is copied.
+
 - https://github.com/PrimeAI-Foundation/Pearl-Miner — not copied due to its custom license and distribution restrictions.
 - https://github.com/BigShoots/IAminer — inspected for provenance and implementation notes; no source copied.
 
