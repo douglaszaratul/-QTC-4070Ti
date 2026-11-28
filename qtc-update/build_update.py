@@ -224,6 +224,8 @@ def main():
     shutil.copy2("/usr/share/common-licenses/GPL-3",md/"LICENSE-GPL-3.0.txt")
     (md/".binary-sha256").write_text(M_EXE_SHA+"  mihomo.exe\n",encoding="ascii")
     (md/"UPSTREAM.txt").write_text("Mihomo v1.19.34 Windows amd64\nUpstream: https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34\nArchive SHA-256: "+M_ZIP_SHA+"\nEXE SHA-256: "+M_EXE_SHA+"\nLicense: GNU GPL v3.0\n",encoding="utf-8")
+    # Historical miner logs are not needed in a clean one-click release.
+    shutil.rmtree(work/"logs",ignore_errors=True)
     # Remove the unused Quantus CLI/wallet-management binaries: this miner needs only
     # the public payout address and the F2Pool account login, never a private key.
     shutil.rmtree(work/"software"/"quantus-cli",ignore_errors=True)
