@@ -1,0 +1,44 @@
+name: Build QTC independent-proxy package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-qtc-independent-proxy.yml"
+      - "qtc-update/build_update.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify source packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 "https://github.com/douglaszaratul/-QTC-4070Ti/releases/download/v2.0.0/QTC_4070Ti_OneClick_v2.zip" --output original.zip
+          echo "3041afadb0c982594b1395010a95288fa98369ececff89028f66a33e718b82b1  original.zip" | sha256sum --check
+          curl --fail --location --retry 3 --retry-delay 2 "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-windows-amd64-v1.19.34.zip" --output mihomo.zip
+          echo "f6b855de8722781caea62686f0301f89625fc558d48c1103ffdd98dad7f7f488  mihomo.zip" | sha256sum --check
+      - name: Build package
+        run: python3 qtc-update/build_update.py --original original.zip --mihomo mihomo.zip --out QTC_4070Ti_OneClick_v3_IndependentProxy.zip
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QTC_4070Ti_OneClick_v3_IndependentProxy
+          path: QTC_4070Ti_OneClick_v3_IndependentProxy.zip
+          if-no-files-found: error
+          retention-days: 1
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v2.1.0 >/dev/null 2>&1; then
+            gh release upload v2.1.0 QTC_4070Ti_OneClick_v3_IndependentProxy.zip --clobber
+          else
+            gh release create v2.1.0 QTC_4070Ti_OneClick_v3_IndependentProxy.zip --title "QTC Miner v2.1.0 - Independent Proxy" --notes "Adds an embedded isolated Mihomo core at 127.0.0.1:17905. Miner no longer depends on Clash Verge's local proxy port or mode switching. Original F2Pool/ForgeMiner/Quantus wallet flow retained. The package does not include subscription credentials or wallet recovery phrases."
+          fi
