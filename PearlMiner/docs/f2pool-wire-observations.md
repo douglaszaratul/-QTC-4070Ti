@@ -42,6 +42,16 @@ six-pearl-miner \
 
 Its README also documents separate `wallet` and `worker` arguments. This supports the conclusion that a pool-specific adapter is required; it does **not** reveal the private implementation details of that adapter. This project does not copy six-pearl-miner source or binaries.
 
+## Candidate-engine incompatibility found by source audit
+
+The pinned Mo-Miner source is not a drop-in F2Pool adapter:
+- Its default PearlHash handshake sends `mining.subscribe`, then `mining.authorize` with `{wallet, worker, pass}`.
+- Disabling subscribe switches to a `login` request with a different parameter object; it does not reproduce the captured F2Pool authorization object.
+- Its `pearlhashSubmitParams()` rejects worker results unless `plain_proof`, `jackpot`, and `adjustment_factor` are all present, and appends `jackpot` plus `adjustment_factor` to the pool submit.
+- The captured ForgeMiner submit shape contains only `job_id` and `plain_proof`.
+
+This means the pinned GPU engine may still be useful, but its pool layer must be replaced or extended for F2Pool. The project must not solve this by blindly toggling `use_subscribe`.
+
 ## Adapter requirements derived from evidence
 
 1. Do not assume a generic `mining.subscribe` handshake. The captured successful session establishes `authorize`, `notify`, and `submit`; it does not establish that subscribe is required.
@@ -54,6 +64,7 @@ Its README also documents separate `wallet` and `worker` arguments. This support
 
 ## Remaining blockers
 
+- Re-capture the authorization request with safe metadata values preserved (`agent`, `devices`, `encoding`, `type`); the relay has now been updated to retain these while continuing to redact credentials and proof.
 - Obtain a source-auditable implementation or a protocol test vector for the F2Pool proof codec.
 - Implement a dedicated F2Pool session/codec without guessing undocumented wire details.
 - Run a Windows build and RTX 4070 Ti correctness test.
