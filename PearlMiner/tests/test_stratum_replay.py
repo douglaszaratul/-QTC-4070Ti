@@ -32,6 +32,25 @@ class StratumReplayTests(unittest.TestCase):
         self.assertEqual(report["notify_shapes"][0]["fields"], ["job_id", "target"])
         self.assertEqual(report["unanswered_requests"], [])
 
+    def test_capture_relay_null_error_sentinel_is_accepted(self):
+        rows = [
+            {"connection": 4, "direction": "client_to_pool", "id": 41, "method": "mining.submit"},
+            {"connection": 4, "direction": "pool_to_client", "id": 41,
+             "result": True, "error": {"type": "NoneType"}},
+            {"connection": 4, "direction": "client_to_pool", "id": 42, "method": "mining.authorize"},
+            {"connection": 4, "direction": "pool_to_client", "id": 42,
+             "result": True, "error": {"type": "NoneType"}},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "capture.jsonl"
+            path.write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+            report = MODULE.analyze(path)
+        self.assertEqual(report["authorize"]["accepted_acks"], 1)
+        self.assertEqual(report["authorize"]["rejected_acks"], 0)
+        self.assertEqual(report["shares"]["accepted_acks"], 1)
+        self.assertEqual(report["shares"]["rejected_acks"], 0)
+        self.assertEqual(report["pool_error_codes"], {})
+
     def test_reports_unanswered_and_rejected_requests(self):
         rows = [
             {"connection": 2, "direction": "client_to_pool", "id": 8, "method": "mining.authorize"},
