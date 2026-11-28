@@ -4,7 +4,8 @@ param(
     [string]$F2PoolAccount = "",
     [string]$Worker = "4070ti",
     [switch]$InstallBuildPrerequisites,
-    [switch]$SkipChecks
+    [switch]$SkipChecks,
+    [switch]$Tune
 )
 
 $ErrorActionPreference = "Stop"
@@ -67,8 +68,8 @@ $npmVersion = (& npm --version).Trim()
 if ([version]($nodeVersion -replace '^v','') -lt [version]'24.15.0') { throw "Node.js 24.15+ required; found $nodeVersion" }
 if ([version]($npmVersion -replace '^v','') -lt [version]'11.10.0') { throw "npm 11.10+ required; found $npmVersion" }
 
+Invoke-Checked "npm.cmd" @("ci", "--ignore-scripts") $Upstream
 if (-not $SkipChecks) {
-    Invoke-Checked "npm.cmd" @("ci", "--ignore-scripts") $Upstream
     Invoke-Checked "npm.cmd" @("run", "check") $Upstream
 }
 
@@ -98,12 +99,14 @@ $config = @{
     job = @{ algo = "pearlhash"; dev = "gpu1" }
     algo_params = @{ pearlhash = @{ dev = "gpu1"; backend = "native"; perf = $null } }
     bench_algo_params = 0
-    gpu_tune = 0
+    gpu_tune = $(if ($Tune) { 1 } else { 0 })
     log_level = 2
 }
-$config | ConvertTo-Json -Depth 12 | Set-Content -Encoding utf8 -LiteralPath $ConfigPath
+$jsonConfig = $config | ConvertTo-Json -Depth 12
+[System.IO.File]::WriteAllText($ConfigPath, $jsonConfig, [System.Text.UTF8Encoding]::new($false))
 Write-Host "Wrote F2Pool config: $ConfigPath"
 Write-Host "Developer donation pool: DISABLED (pool_ids.donate = null)"
+if ($Tune) { Write-Host "One-shot GPU tuning: ENABLED (may take longer)" } else { Write-Host "One-shot GPU tuning: disabled; use -Tune for a bounded tuning pass" }
 Write-Host "Pool fee is separate and is not modified by this setting."
 
 $oldBackend = $env:MOM_GPU_BACKEND
