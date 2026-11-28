@@ -33,7 +33,7 @@ mo-miner 为 GPL-3.0-or-later。若把其 CUDA PearlHash engine 复制或链接�
 
 ## 当前代码的重要风险
 
-- 上游 `pearlhash.cpp` 在审计快照中对 `cert_version != 3` fail closed。与此同时官方节点/库的通用接口已列出 V1–V4，FP8 V4 已存在。不可只看上游 kernel 注释或默认配置；必须核实当前 PRL 主网实际下发的 cert_version 与上游矿工是否已更新到兼容 commit。
+- 上游 `pearlhash.cpp` 在审计快照中对 `cert_version != 3` fail closed。官方节点当前代码虽然具备 V4，但同一快照的 `TestShippedNetworksFp8ForkHeights` 明确断言 MainNet 的 `Fp8ForkHeight=0)（即主网禁用 V4），TestNet 才启用 FP8 fork。因此在该快照下主网使用 V3 与矿工代码一致；仍必须在实际运行时读取当前 job 的 cert_version，不能硬编码。
 - V3 salted-seed 需要按证书版本正确派生种子；错误版本会导致 invalid share。
 - 不能在没有完整源树、依赖版本和 NVRTC/CUDA Toolkit 环境时宣称 Windows 编译成功。
 
