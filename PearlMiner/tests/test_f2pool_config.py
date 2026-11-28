@@ -2,7 +2,7 @@ import json
 import pathlib
 import unittest
 
-CONFIG = pathlib.Path(__file__).parents[1] / "config" / "f2pool.example.json"
+CONFIG = pathlib.Path(__file__).parents[1] / "config" / "f2pool.experimental-generic.json"
 
 
 class F2PoolConfigTests(unittest.TestCase):
