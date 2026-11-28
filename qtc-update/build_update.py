@@ -388,19 +388,20 @@ def main():
       "# Quantus QTC one-click miner for Windows x64 + NVIDIA RTX 4070 Ti - isolated Mihomo proxy\n# Uses a private Mihomo process and a dedicated loopback SOCKS5 port; never changes system proxy/TUN.\n# Reuses the local wallet and launches ForgeMiner on f2pool.")
     # Inject every independent-proxy path explicitly. Do not couple path creation to the watchdog-port check.
     required_vars = {
-        "$ProxyDir": "$ProxyDir = Join-Path $Root 'proxy'",
-        "$ProxyProfileDir": "$ProxyProfileDir = Join-Path $ProxyDir 'profile'",
-        "$ProxyConfig": "$ProxyConfig = Join-Path $ProxyProfileDir 'config.yaml'",
-        "$MihomoExe": "$MihomoExe = Join-Path $SoftwareDir 'mihomo\\mihomo.exe'",
-        "$MihomoPort": "$MihomoPort = 17905",
-        "$QtcControllerPort": "$QtcControllerPort = 17906",
-        "$QtcControllerSecret": "$QtcControllerSecret = 'qtc-local-watchdog-7f9c2e41a8b64d30b5e16c93'",
-        "$script:QtcProxyGroup": "$script:QtcProxyGroup = $null",
-        "$script:MihomoProcess": "$script:MihomoProcess = $null",
+        "$ProxyDir =": "$ProxyDir = Join-Path $Root 'proxy'",
+        "$ProxyProfileDir =": "$ProxyProfileDir = Join-Path $ProxyDir 'profile'",
+        "$ProxyConfig =": "$ProxyConfig = Join-Path $ProxyProfileDir 'config.yaml'",
+        "$MihomoExe =": "$MihomoExe = Join-Path $SoftwareDir 'mihomo\\mihomo.exe'",
+        "$MihomoPort =": "$MihomoPort = 17905",
+        "$QtcControllerPort =": "$QtcControllerPort = 17906",
+        "$QtcControllerSecret =": "$QtcControllerSecret = 'qtc-local-watchdog-7f9c2e41a8b64d30b5e16c93'",
+        "$script:QtcProxyGroup =": "$script:QtcProxyGroup = $null",
+        "$script:MihomoProcess =": "$script:MihomoProcess = $null",
     }
-    missing = [line for token, line in required_vars.items() if token not in s]
+    import re
+    missing = [line for assignment, line in required_vars.items()
+               if not re.search(r"(?m)^\\s*" + re.escape(assignment), s)]
     if missing:
-        import re
         m = re.search(r"(?m)^\\$LogDir\\s*=.*$", s)
         if not m:
             raise SystemExit("Cannot inject proxy paths: base script has no LogDir anchor")
