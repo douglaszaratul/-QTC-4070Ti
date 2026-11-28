@@ -25,20 +25,20 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-windows-amd64-v1.19.34.zip" --output mihomo.zip
           echo "f6b855de8722781caea62686f0301f89625fc558d48c1103ffdd98dad7f7f488  mihomo.zip" | sha256sum --check
       - name: Build package
-        run: python3 qtc-update/build_update.py --original original.zip --mihomo mihomo.zip --out QTC_4070Ti_OneClick_v5_AutoFailover.zip
+        run: python3 qtc-update/build_update.py --original original.zip --mihomo mihomo.zip --out QTC_4070Ti_OneClick_v5_1_AutoFailover.zip
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QTC_4070Ti_OneClick_v5_AutoFailover
-          path: QTC_4070Ti_OneClick_v5_AutoFailover.zip
+          name: QTC_4070Ti_OneClick_v5_1_AutoFailover
+          path: QTC_4070Ti_OneClick_v5_1_AutoFailover.zip
           if-no-files-found: error
           retention-days: 1
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v2.3.0 >/dev/null 2>&1; then
-            gh release upload v2.3.0 QTC_4070Ti_OneClick_v5_AutoFailover.zip --clobber
+          if gh release view v2.3.1 >/dev/null 2>&1; then
+            gh release upload v2.3.1 QTC_4070Ti_OneClick_v5_1_AutoFailover.zip --clobber
           else
-            gh release create v2.3.0 QTC_4070Ti_OneClick_v5_AutoFailover.zip --title "QTC Miner v2.3.0 - Independent Proxy with Automatic Failover" --notes "One-click Windows x64 launcher with embedded Mihomo at 127.0.0.1:17905 and automatic url-test node health checks/failover (120s interval, 150ms tolerance). QTC uses an isolated auto-tested proxy group; it does not depend on Clash Verge after importing the local profile. No wallet unlock, private-key import, mnemonic export, or interactive YES prompt."
+            gh release create v2.3.1 QTC_4070Ti_OneClick_v5_1_AutoFailover.zip --title "QTC Miner v2.3.1 - Independent Proxy with Automatic Failover" --notes "One-click Windows x64 launcher with embedded Mihomo at 127.0.0.1:17905 and automatic url-test node health checks/failover (30s interval, 150ms tolerance). QTC uses an isolated auto-tested proxy group; it does not depend on Clash Verge after importing the local profile. No wallet unlock, private-key import, mnemonic export, or interactive YES prompt."
           fi
