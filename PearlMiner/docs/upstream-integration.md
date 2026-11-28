@@ -25,7 +25,13 @@ F2Pool PRL 端点为 `stratum+tcp://pearl.f2pool.com:5500`。2026-11-28 的真�
 
 6block/six-pearl-miner 的公开 README 对 F2Pool 明确要求 `--protocol f2pool`，并分别传入账户 `--wallet` 和 `--worker`。这证实 F2Pool 需要独立协议模式；公开 README 并未披露该模式的完整实现。项目不复制其代码或二进制。
 
-因此，不能将 Mo-Miner 的通用 PearlHash subscribe dialect 直接标记为 F2Pool 兼容，也不能靠盲目切换 `use_subscribe` 来推断协议。当前实验性启动脚本仍默认 fail-closed。
+固定版本 Mo-Miner（`d6d4d7de...`）的源码审计进一步确认存在硬性 wire mismatch：
+- 默认 PearlHash 路径在 `pool/connection.js` 中先发 `mining.subscribe`，再发 `mining.authorize`，其对象参数由 `{wallet, worker, pass}` 构成。
+- `use_subscribe: false` 并不会生成 F2Pool 抓包中的 authorize 对象，而是切换为 `login` 方法，参数由 `poolLoginParams()` 生成（含 `login`、`pass`、`agent`、`algo` 等）。
+- `miner/messages.js` 的 `pearlhashSubmitParams()` 要求 worker result 同时包含 `plain_proof`、`jackpot`、`adjustment_factor`；缺少任一字段即返回 null。通过校验后还会把 `jackpot` 与 `adjustment_factor` 附加到 submit 参数。
+- 本次 ForgeMiner 抓包的 authorize 对象包含 `agent`、`devices`、`encoding`、`type` 等字段；submit 参数观察到的字段只有 `job_id`、`plain_proof`。
+
+因此 Mo-Miner 的现有通用 PearlHash pool 层不能直接用作 F2Pool adapter。不能靠切换 `use_subscribe` 修复。GPU proof 计算部分仍可继续评估复用，但必须单独实现 F2Pool 握手和 submit codec。为了补齐握手参数，本项目已升级脱敏采集器：下一次采集会保留非敏感的 `agent`、`devices`、`encoding`、`type` 值，同时继续遮蔽账户、worker、密码和 proof。当前实验性启动脚本仍默认 fail-closed。
 
 ## 0% 开发者费
 
