@@ -36,6 +36,33 @@ class StratumCaptureTests(unittest.TestCase):
         self.assertEqual(fields["header"]["type"], "string")
         self.assertEqual(fields["seed"]["type"], "string")
 
+    def test_nested_job_fields_are_described_and_credentials_redacted(self):
+        event = MODULE.summarize_message(
+            b'{"method":"mining.notify","params":{"job":{"job_id":"job_1","wallet":"secret-account","header":"abcd"}}}'
+        )
+        nested = event["params"]["fields"]["job"]["fields"]
+        self.assertEqual(nested["job_id"], "job_1")
+        self.assertTrue(nested["wallet"]["redacted"])
+        self.assertEqual(nested["header"]["type"], "string")
+
+    def test_record_never_writes_wallet_password_or_proof(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "capture.jsonl"
+            relay = MODULE.CaptureRelay("127.0.0.1", 1, path)
+            try:
+                relay.record(
+                    1, "client_to_pool",
+                    b'{"id":1,"method":"mining.submit","params":{"wallet":"acct","pass":"pw","plain_proof":"secret-proof","job_id":"job_9"}}'
+                )
+            finally:
+                relay.close()
+            saved = path.read_text(encoding="utf-8")
+        self.assertNotIn("acct", saved)
+        self.assertNotIn('"pw"', saved)
+        self.assertNotIn("secret-proof", saved)
+        self.assertIn("job_9", saved)
+
     def test_non_json_is_only_counted(self):
         event = MODULE.summarize_message(b"not-json\n")
         self.assertEqual(event, {"kind": "non_json", "bytes": 9})
