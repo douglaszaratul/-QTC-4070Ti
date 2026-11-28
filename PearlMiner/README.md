@@ -30,12 +30,12 @@
 
 ## 开发阶段
 
-1. **Phase 0 — 工程基线**：源码/许可证审计、指标定义、基准记录、协议抓包方案。
-2. **Phase 1 — 协议适配**：确认 F2Pool 实际 subscribe / authorize / notify / set_difficulty / submit 消息格式，建立离线回放测试。
-3. **Phase 2 — 正确性内核**：按当前主网 certificate version 实现算法与可验证候选证明。
-4. **Phase 3 — Ada CUDA 优化**：以 4070 Ti 为目标做 kernel profiling 与同功耗对照。
-5. **Phase 4 — 稳定性**：断线恢复、job 生命周期、过期任务丢弃、完整遥测。
-6. **Phase 5 — Windows 发布**：可复现构建、签名/哈希、配置模板、回滚说明。
+1. **Phase 0 — 工程基线**：源码/许可证审计、指标定义、基准记录、协议抓包方案（已完成第一批文档与工具）。
+2. **Phase 1 — CUDA 引擎接入**：优先评估并按 GPL-3.0-or-later 合规复用 mo-miner 已有的 Windows/NVIDIA PearlHash native CUDA engine，不盲目从零重写 GEMM。详见 `docs/cuda-engine-decision.md`。
+3. **Phase 2 — 正确性验证**：确认当前主网 cert_version、job shape、seed derivation；运行上游 self-test / verifier 与候选 proof 校验。
+4. **Phase 3 — F2Pool 协议适配**：确认真实 subscribe / authorize / notify / set_difficulty / submit 字段与 ACK，建立离线回放测试。
+5. **Phase 4 — 算力归因与优化**：统一完整 attempts、candidate、accepted work 和 pool window；在 4070 Ti 同功耗下 profiling。
+6. **Phase 5 — 稳定性与 Windows 发布**：独立代理、断线恢复、完整遥测、可复现构建、SHA-256 与回滚说明。
 
 ## 重要限制
 
@@ -49,5 +49,8 @@
 - `docs/source-audit.md` — 源码与许可证审计
 - `docs/architecture.md` — 组件边界与验收门槛
 - `docs/hashrate-method.md` — 本地/矿池算力差异排查方法
+- `docs/cuda-engine-decision.md` — CUDA 内核路线与 GPL 合规决策
+- `docs/telemetry-schema.md` — 遥测事件定义
 - `tools/hashrate_audit.py` — 基准比率计算工具
-- `tests/test_hashrate_audit.py` — 单元测试
+- `tools/telemetry_audit.py` — JSONL 遥测审计工具
+- `tests/` — 自动化测试
