@@ -2,17 +2,17 @@
 
 ## Latest release
 
-**QTC Miner v2.3.0 — Independent Proxy + Automatic Node Failover**
+**QTC Miner v2.3.1 — Independent Proxy + Automatic Node Failover**
 
-[Download the Windows x64 one-click package](https://github.com/douglaszaratul/-QTC-4070Ti/releases/download/v2.3.0/QTC_4070Ti_OneClick_v5_AutoFailover.zip)
+[Download the Windows x64 one-click package](https://github.com/douglaszaratul/-QTC-4070Ti/releases/download/v2.3.1/QTC_4070Ti_OneClick_v5_1_AutoFailover.zip)
 
-[Release notes and SHA-256](https://github.com/douglaszaratul/-QTC-4070Ti/releases/tag/v2.3.0)
+[Release notes and SHA-256](https://github.com/douglaszaratul/-QTC-4070Ti/releases/tag/v2.3.1)
 
 ### What it does
 - Double-click `START_QTC_MINING.bat` to start.
 - Includes an isolated Mihomo v1.19.34 core on `127.0.0.1:17905`.
 - No dependency on Clash Verge's local proxy port or mode after startup.
-- Automatic node health checks and failover: Mihomo `url-test` checks every 120 seconds with 150 ms tolerance; failed/slow nodes are bypassed in favor of healthy nodes.
+- Automatic node health checks and failover: Mihomo `url-test` checks every 30 seconds with 150 ms tolerance; failed/slow nodes are bypassed in favor of healthy nodes.
 - Mining TCP sessions may reconnect after a node switch; this is failover, not seamless TCP migration.
 - Does not create, unlock, import, export, or modify a wallet.
 - Does not include private keys, recovery phrases, or proxy subscription credentials.
