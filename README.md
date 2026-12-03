@@ -2,6 +2,10 @@
 
 The repository formerly named `-QTC-4070Ti` is now `miner`. Existing QTC release assets, tags, and the original one-click package remain intact.
 
+## Preserved original QTC package
+
+The existing one-click QTC package and its historical releases were preserved during the repository rename. Latest preserved package: [QTC Miner v2.3.3](https://github.com/douglaszaratul/miner/releases/tag/v2.3.3).
+
 ## Quantus / F2Pool launch templates
 
 | Template | Pinned miner | Pool |
