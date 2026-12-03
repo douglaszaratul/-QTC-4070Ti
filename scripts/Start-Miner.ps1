@@ -150,6 +150,10 @@ function Prepare-IndependentProxyConfig {
         $cleanGroupLines.Add([string]$lines[$i])
     }
     $lines = $cleanGroupLines.ToArray()
+    # Recalculate after possible selector-type insertion so the F2Pool route lands inside rules.
+    $ri=-1
+    for ($i=0;$i -lt $lines.Count;$i++) { if ($lines[$i] -match '^rules\s*:') { $ri=$i; break } }
+    if ($ri -lt 0) { Stop-WithMessage '代理配置处理失败：找不到 rules。' }
     $script:QtcProxyGroup = $group
     Write-Host ('QTC 独立代理组已启用鱼池 TCP 主动故障切换：'+$group+'（20 秒检查，连续 3 次失败触发）') -ForegroundColor Green
     $list=New-Object 'System.Collections.Generic.List[string]'
