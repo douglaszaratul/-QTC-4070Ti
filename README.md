@@ -34,10 +34,11 @@ Clarification: the `Quantuski 0.6` label refers to the JETSKI-Miner 0.0.6 test b
 
 - Quantus uses Poseidon2-Goldilocks. For F2Pool pool mining, use the F2Pool account login and worker; the payout wallet is managed in F2Pool's QTC payout settings.
 - No local Quantus node, CLI wallet, private key, mnemonic or wallet password is needed for this pool workflow.
-- Worker names are separate: `rig4070ti-peak` and `rig4070ti-quantuski06`.
+- Worker names are separate: `rig4070ti-peak` and `rig4070ti-quantuski06`. The JETSKI-Miner 0.0.6 template disables its optional telemetry (`--no-telemetry`).
 - F2Pool account is read from `config/f2pool-account.txt`; the default is `douglaszaratul`.
 - PeakMiner 2.22.2 Windows SHA-256: `8aff174de24887da1a0b68bf80abff48b3f09fba46ade97674a10c51fe073d0c`.
 - JETSKI-Miner 0.0.6 Windows SHA-256: `813c7327fb70b98de39043bf68bf1773de1a467de21494613a7444ff26787dd4`.
+- Published miner developer fee is 2% for each of these two pinned builds; this is separate from any F2Pool pool fee.
 - Mihomo 1.19.34 ZIP SHA-256: `f6b855de8722781caea62686f0301f89625fc558d48c1103ffdd98dad7f7f488`.
 
 ## First launch
