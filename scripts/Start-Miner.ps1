@@ -335,7 +335,7 @@ try {
  $WatchdogJob=Start-F2PoolWatchdog -LogPath (Join-Path $LogDir 'f2pool-watchdog.log')
  $proxy='socks5://127.0.0.1:17907'
  if($MinerId-eq 'peak'){$args=@('--coin','quantus','-o','stratum+tcp://qtc.f2pool.com:4500','-u',$login,'--proxy',$proxy)}
- else{$p=$login.Split('.',2);$args=@('-a','quantus','-u',$p[0],'-w',$p[1],'-p','qtc.f2pool.com:4500','--proxy',$proxy,'--no-auto-update','--log','2')}
+ else{$args=@('-a','quantus','-u',$login,'-p','qtc.f2pool.com:4500','--proxy',$proxy,'--no-auto-update','--log','2')}
  # The only intended visible window is the miner's live console. Supervisor and Mihomo stay hidden.
  $proc=Start-Process -FilePath $script:MinerExe -ArgumentList $args -WorkingDirectory (Split-Path -Parent $script:MinerExe) -WindowStyle Normal -PassThru;$proc.WaitForExit()
  Add-Content (Join-Path $LogDir 'miner-exits.log') ('[{0}] {1} exit={2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'),$MinerId,$proc.ExitCode) -Encoding UTF8
