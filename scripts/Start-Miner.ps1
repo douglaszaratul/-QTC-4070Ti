@@ -12,8 +12,8 @@ $MihomoExe=Join-Path $MihomoDir 'mihomo.exe'
 $MihomoZip=Join-Path $SoftwareDir 'mihomo-windows-amd64-v1.19.34.zip'
 $MihomoUrl='https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-windows-amd64-v1.19.34.zip'
 $MihomoSha='f6b855de8722781caea62686f0301f89625fc558d48c1103ffdd98dad7f7f488'
-$MihomoPort=17905
-$QtcControllerPort=17906
+$MihomoPort=17907
+$QtcControllerPort=17908
 $QtcControllerSecret='qtc-local-watchdog-7f9c2e41a8b64d30b5e16c93'
 $script:QtcProxyGroup=$null
 $script:MihomoProcess=$null
@@ -21,7 +21,7 @@ $WatchdogJob=$null
 New-Item -ItemType Directory -Force -Path $SoftwareDir,$MinerRoot,$ProxyDir,$ProxyProfileDir,$LogDir | Out-Null
 function Stop-WithMessage([string]$Message) { throw $Message }
 function Test-Socks5PoolTunnel {
- param([int]$Port=17905,[int]$TimeoutMs=2500)
+ param([int]$Port=17907,[int]$TimeoutMs=2500)
  $c=New-Object System.Net.Sockets.TcpClient
  try {
   $ar=$c.BeginConnect('127.0.0.1',$Port,$null,$null); if(-not $ar.AsyncWaitHandle.WaitOne($TimeoutMs)){return $false}; $c.EndConnect($ar)
@@ -155,7 +155,7 @@ function Prepare-IndependentProxyConfig {
     $list=New-Object 'System.Collections.Generic.List[string]'
     foreach ($line in $lines) { $list.Add([string]$line) }
     $list.Insert($ri+1,'  - "DOMAIN,qtc.f2pool.com,'+$safe+'"')
-    $final=@('mixed-port: 17905','allow-lan: false','bind-address: 127.0.0.1','mode: rule','log-level: warning','tcp-concurrent: true','external-controller: 127.0.0.1:17906',('secret: '+$script:QtcControllerSecret)) + @($list.ToArray())
+    $final=@('mixed-port: 17907','allow-lan: false','bind-address: 127.0.0.1','mode: rule','log-level: warning','tcp-concurrent: true','external-controller: 127.0.0.1:17908',('secret: '+$script:QtcControllerSecret)) + @($list.ToArray())
     $di=-1
     for ($i=0;$i -lt $final.Count;$i++) { if ($final[$i] -match '^dns\s*:') { $di=$i; break } }
     if ($di -ge 0) {
@@ -163,11 +163,11 @@ function Prepare-IndependentProxyConfig {
         while ($de -lt $final.Count -and ($final[$de] -notmatch '^\S' -or $final[$de] -match '^\s*#')) { $de++ }
         $li=-1
         for ($i=$di+1;$i -lt $de;$i++) { if ($final[$i] -match '^\s+listen\s*:') { $li=$i; break } }
-        if ($li -ge 0) { $final[$li]='  listen: 127.0.0.1:17953' }
+        if ($li -ge 0) { $final[$li]='  listen: 127.0.0.1:17909' }
         else {
             $dl=New-Object 'System.Collections.Generic.List[string]'
             foreach ($line in $final) { $dl.Add([string]$line) }
-            $dl.Insert($di+1,'  listen: 127.0.0.1:17953')
+            $dl.Insert($di+1,'  listen: 127.0.0.1:17909')
             $final=$dl.ToArray()
         }
     }
@@ -297,12 +297,12 @@ function Start-IndependentMihomo {
     $err=Join-Path $ProxyDir ('mihomo-'+$stamp+'.stderr.log')
     $args='-d "'+$ProxyProfileDir+'" -f "'+$ProxyConfig+'"'
     $script:MihomoProcess=Start-Process -FilePath $MihomoExe -ArgumentList $args -WorkingDirectory $ProxyProfileDir -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
-    Write-Host '正在启动独立 Mihomo（SOCKS5 127.0.0.1:17905）...' -ForegroundColor Cyan
+    Write-Host '正在启动独立 Mihomo（SOCKS5 127.0.0.1:17907）...' -ForegroundColor Cyan
     for ($n=0;$n -lt 25;$n++) {
         if ($null -eq $script:MihomoProcess -or $script:MihomoProcess.HasExited) { break }
         if (Test-Socks5PoolTunnel -Port $MihomoPort -TimeoutMs 2500) {
             Write-Host '独立代理已就绪，且已实测连接 qtc.f2pool.com:4500。' -ForegroundColor Green
-            return 'socks5://127.0.0.1:17905'
+            return 'socks5://127.0.0.1:17907'
         }
         Start-Sleep -Seconds 1
     }
@@ -333,7 +333,7 @@ try {
  Initialize-Software;$login=Get-Login;$null=Start-IndependentMihomo
  if(-not(Test-Socks5PoolTunnel -Port $MihomoPort -TimeoutMs 4000)){Stop-WithMessage 'SOCKS5 tunnel cannot reach qtc.f2pool.com:4500'}
  $WatchdogJob=Start-F2PoolWatchdog -LogPath (Join-Path $LogDir 'f2pool-watchdog.log')
- $proxy='socks5://127.0.0.1:17905'
+ $proxy='socks5://127.0.0.1:17907'
  if($MinerId-eq 'peak'){$args=@('--coin','quantus','-o','stratum+tcp://qtc.f2pool.com:4500','-u',$login,'--proxy',$proxy)}
  else{$p=$login.Split('.',2);$args=@('-a','quantus','-u',$p[0],'-w',$p[1],'-p','qtc.f2pool.com:4500','--proxy',$proxy,'--no-auto-update','--log','2')}
  # The only intended visible window is the miner's live console. Supervisor and Mihomo stay hidden.
