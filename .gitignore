@@ -1,0 +1,8 @@
+# Local runtime data and downloaded binaries
+/software/
+/proxy/
+/logs/
+/config/*.local
+/config/clash-verge.yaml
+/config/*.subscription*
+*.tmp
