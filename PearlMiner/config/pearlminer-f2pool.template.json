@@ -1,0 +1,33 @@
+{
+  "pools": [
+    {
+      "url": "127.0.0.1",
+      "port": 15501,
+      "is_tls": false,
+      "protocol": "pearlhash",
+      "use_subscribe": true,
+      "pearlhash_target_format": "jackpot",
+      "login": "YOUR_F2POOL_ACCOUNT.YOUR_WORKER",
+      "pass": "x",
+      "worker": ""
+    }
+  ],
+  "pool_ids": {
+    "primary": 0,
+    "donate": null
+  },
+  "job": {
+    "algo": "pearlhash",
+    "dev": "gpu1"
+  },
+  "algo_params": {
+    "pearlhash": {
+      "dev": "gpu1",
+      "backend": "native",
+      "perf": null
+    }
+  },
+  "bench_algo_params": 0,
+  "gpu_tune": 0,
+  "log_level": 1
+}

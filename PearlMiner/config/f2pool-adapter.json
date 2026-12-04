@@ -1,0 +1,19 @@
+{
+  "listen_host": "127.0.0.1",
+  "listen_port": 15501,
+  "upstream_host": "pearl.f2pool.com",
+  "upstream_port": 5500,
+  "socks5_host": "127.0.0.1",
+  "socks5_port": 17906,
+  "agent": "PearlMiner/0.1.0",
+  "devices": [
+    0
+  ],
+  "encodings": [
+    "plain",
+    "gzip"
+  ],
+  "device_type": "gpu",
+  "proof_encoding": "auto",
+  "target_format": "jackpot"
+}
